@@ -1,4 +1,4 @@
-<!-- RPG 4.3.2 | Build: 2026-12-28 | 戰鬥操作調整為六列直向行動卡（普通攻擊＋最多五個職業技能），防禦與藥水固定並排於第七列；防禦顯示減傷與護盾摘要；藥水改為彈窗選擇種類（目前依既有資料支援生命藥水）；冒險圖鑑地圖與職業卡片統一三欄排列。修正展開技能詳情時卡片高度、文字溢出及施放按鈕被擠出問題；技能列表獨立伸縮/滾動，固定防禦藥水列。進一步修正 Grid 隱式列高度，展開卡片依內容自然增高並推開後續卡片。 -->
+<!-- RPG 4.3.3 | Build: 2026-12-29 | 修正戰鬥技能展開排版：技能清單由 Grid 改為垂直 Flex 正常文件流；技能卡片依內容自然增高並推開後續卡片；詳情與施放按鈕不再被裁切或覆蓋；修正先前 CSS 誤放在 </html> 外而顯示成頁面文字的問題；統一頁面版本標示。 -->
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -102,13 +102,85 @@ html,body{height:100%;overflow:hidden}.app{height:100dvh;min-height:0;display:fl
  .battle-action .skill-expanded .skill-cast{min-height:38px;margin-top:8px}
  .battle-fixed-actions{flex:0 0 auto}
 }
+
+/* RPG 4.3.3 | Battle action list: natural-height flex flow; expanded cards push following cards down. */
+.battle-actions{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.battle-actions-head,.battle-fixed-actions,.battle-escape{flex:0 0 auto}
+.battle-action-grid{
+  display:flex !important;
+  flex:1 1 0;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:6px;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  align-content:normal;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.battle-action-grid>.battle-action{
+  display:block;
+  position:relative;
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+  box-sizing:border-box;
+  white-space:normal;
+}
+.battle-action-grid>.battle-action.expanded{
+  height:auto !important;
+  min-height:0;
+  overflow:visible !important;
+}
+.battle-action-grid>.battle-action>.skill-expanded{
+  display:block;
+  position:static !important;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:auto !important;
+  min-height:0;
+  max-height:none !important;
+  overflow:visible !important;
+  contain:none !important;
+  box-sizing:border-box;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.battle-action-grid>.battle-action>.skill-expanded .skill-cast{
+  display:block;
+  position:static;
+  width:100%;
+  min-height:38px;
+  margin-top:8px;
+  pointer-events:auto;
+  box-sizing:border-box;
+}
+.battle-fixed-actions{position:relative;z-index:3;flex:0 0 auto}
+@media(max-width:600px){
+  .battle-action-grid{display:flex !important;flex:1 1 0;flex-direction:column;overflow-y:auto;overflow-x:hidden;gap:4px;min-height:0}
+  .battle-action-grid>.battle-action{flex:0 0 auto;height:auto !important;min-height:0;max-height:none;overflow:visible !important;padding:7px}
+  .battle-action-grid>.battle-action>.skill-expanded{font-size:9px;line-height:1.4;padding-bottom:2px}
+  .battle-action-grid>.battle-action>.skill-expanded .skill-cast{min-height:40px;margin-top:8px}
+  .battle-fixed-actions{flex:0 0 auto}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
-<header class="topbar"><div class="brand"><div class="sigil">✦</div><div><h1>深淵遠征</h1><small>ABYSS EXPEDITION · ROGUELITE RPG · v4.1</small></div></div><div class="topstats"><span class="pill">深淵印記 <b id="topShards">0</b></span><span class="pill">天賦點 <b id="topPoints">0</b></span><span class="pill">遠征次數 <b id="topRuns">0</b></span></div></header>
+<header class="topbar"><div class="brand"><div class="sigil">✦</div><div><h1>深淵遠征</h1><small>ABYSS EXPEDITION · ROGUELITE RPG · v4.3.3</small></div></div><div class="topstats"><span class="pill">深淵印記 <b id="topShards">0</b></span><span class="pill">天賦點 <b id="topPoints">0</b></span><span class="pill">遠征次數 <b id="topRuns">0</b></span></div></header>
 <nav class="nav" id="nav"><button data-view="home" class="active">遠征大廳</button><button data-view="talents">永久天賦</button><button data-view="achievements">成就圖鑑</button><button data-view="stash">裝備庫</button><button data-view="codex">冒險圖鑑</button><button data-view="settings">存檔管理</button><div class="nav-records"><span class="record-pill">擊敗<b id="navKills">0</b></span><span class="record-pill">Boss<b id="navBoss">0</b></span><span class="record-pill">撤離<b id="navEscapes">0</b></span><span class="record-pill">遠征<b id="navRuns">0</b></span></div></nav>
-<main id="screen" class="screen"></main><footer class="footer">深淵遠征 · 單機 Roguelite RPG · v4.1 · 存檔保存在目前裝置瀏覽器</footer>
+<main id="screen" class="screen"></main><footer class="footer">深淵遠征 · 單機 Roguelite RPG · v4.3.3 · 存檔保存在目前裝置瀏覽器</footer>
 </div>
 <div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
 <script>
@@ -262,7 +334,7 @@ function claimAchievement(id){let a=achievements.find(x=>x.id===id);if(!a)return
 function renderStash(){return `<div class="section-head"><div><h2>永久裝備庫</h2><p>成功撤離帶回的裝備會永久保存在此。死亡不會失去起始永久裝備。</p></div><span class="pill">收藏 <b>${meta.stash.length}</b> 件</span></div><div class="grid two">${meta.stash.map((it,i)=>`<div class="inventory-item rarity-frame rarity-${it.rarity}"><div class="row"><h4><button class="skill-chip rarity-${it.rarity}" onclick="showGearDetail('${it.id}')">${esc(it.name)}</button></h4><span class="tag">${rarity[it.rarity].name}</span></div><p class="muted tiny">${slotName(it.slot)} · ${statText(it)}</p><div class="row"><span class="tiny muted">強化 +${it.level||0}</span><button class="small" onclick="upgradeGear(${i})">強化（印記 8）</button></div></div>`).join('')||'<div class="panel muted">尚無永久裝備。</div>'}</div>`;}
 function upgradeGear(i){let it=meta.stash[i];if(!it)return;if(meta.shards<8){toast('深淵印記不足');return;}if((it.level||0)>=5){toast('此裝備已達目前強化上限');return;}meta.shards-=8;it.level=(it.level||0)+1;if(it.stats){for(const k of Object.keys(it.stats)){it.stats[k]+=k==='hp'?5:k==='mp'?4:k==='mpRegen'?(it.level%2===0?1:0):k==='crit'?1:1;}}else it.value+=it.stat==='hp'?5:it.stat==='crit'?1:1;saveMeta();render();toast('裝備強化成功');}
 function renderCodex(){return `<div class="codex-page"><div class="section-head"><div><h2>冒險圖鑑</h2><p>記錄地城、職業與敵人的已知情報。</p></div></div><div class="codex-dungeons">${Object.entries(dungeons).map(([id,d])=>`<div class="panel"><div class="card-icon">${d.icon}</div><h3>${d.name}</h3><p class="muted tiny">${d.desc}</p><div class="divider"></div><b class="gold">敵人陣營</b><p class="tiny">${d.enemy.join('、')}</p><b class="gold">區域 Boss</b><p class="tiny">${d.boss}</p><span class="tag ${meta.unlockedDungeons.includes(id)?'green':'red'}">${meta.unlockedDungeons.includes(id)?'已解鎖':'尚未解鎖'}</span></div>`).join('')}</div><div class="section-head"><div><h2>職業圖鑑</h2><p>未解鎖職業仍可預覽基本定位與技能。</p></div></div><div class="codex-classes">${Object.entries(classes).map(([id,c])=>`<div class="panel"><div class="card-icon">${c.icon}</div><h3>${c.name}</h3><p class="muted tiny">${c.role} · ${c.desc}</p><div class="tiny">核心資源：<b class="gold">${c.core}</b></div><div class="divider"></div>${c.skills.map(s=>`<div class="tiny"><b>${s[0]}</b> · ${s[2]}</div>`).join('')}<div class="card-foot"><span class="tag ${meta.unlockedClasses.includes(id)?'green':'red'}">${meta.unlockedClasses.includes(id)?'已解鎖':'未解鎖'}</span></div></div>`).join('')}</div></div>`;}
-function renderSettings(){return `<div class="section-head"><div><h2>存檔管理</h2><p>本機存檔可匯出備份，或從 JSON 檔案還原。</p></div></div><div class="grid two"><div class="panel"><h3>匯出存檔</h3><p class="muted tiny">包含永久進度、天賦、成就、裝備庫及目前進行中的冒險。</p><button class="primary wide" onclick="exportSave()">下載 JSON 備份</button></div><div class="panel"><h3>匯入存檔</h3><p class="muted tiny">匯入會覆蓋目前裝置的遊戲進度，請先備份。</p><input id="importFile" type="file" accept="application/json" style="width:100%;margin:8px 0"><button class="wide" onclick="importSave()">匯入並還原</button></div></div><div class="panel"><h3>目前版本</h3><p class="muted tiny">RPG 4.2.1 · 本機單機版 · 存檔格式 v4.1（相容）。請勿清除瀏覽器網站資料，否則可能遺失本機進度。</p><button class="danger" onclick="resetAll()">重置所有遊戲資料</button></div>`;}
+function renderSettings(){return `<div class="section-head"><div><h2>存檔管理</h2><p>本機存檔可匯出備份，或從 JSON 檔案還原。</p></div></div><div class="grid two"><div class="panel"><h3>匯出存檔</h3><p class="muted tiny">包含永久進度、天賦、成就、裝備庫及目前進行中的冒險。</p><button class="primary wide" onclick="exportSave()">下載 JSON 備份</button></div><div class="panel"><h3>匯入存檔</h3><p class="muted tiny">匯入會覆蓋目前裝置的遊戲進度，請先備份。</p><input id="importFile" type="file" accept="application/json" style="width:100%;margin:8px 0"><button class="wide" onclick="importSave()">匯入並還原</button></div></div><div class="panel"><h3>目前版本</h3><p class="muted tiny">RPG 4.3.3 · 本機單機版 · 存檔格式 v4.1（相容）。請勿清除瀏覽器網站資料，否則可能遺失本機進度。</p><button class="danger" onclick="resetAll()">重置所有遊戲資料</button></div>`;}
 function exportSave(){let data={version:'4.1',meta,run};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Abyss_Expedition_Save_v4_1.json';a.click();URL.revokeObjectURL(url);}
 function importSave(){let f=$('#importFile').files[0];if(!f)return toast('請先選擇存檔檔案');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.meta||!d.meta.stats)throw Error('invalid');if(!confirm('匯入會覆蓋目前進度，確定繼續？'))return;meta=d.meta;run=d.run||null;normalizeMeta();saveMeta();saveRun();view='home';render();toast('存檔匯入成功');}catch{toast('存檔格式錯誤或版本不相容');}};r.readAsText(f);}
 function resetAll(){if(!confirm('確定要清除所有永久進度與冒險存檔？此操作無法復原。'))return;localStorage.removeItem(STORE);localStorage.removeItem(RUNSTORE);meta=freshMeta();meta.stash=starterGear();saveMeta();run=null;view='home';render();}
@@ -277,12 +349,3 @@ function addDebugStats(){}
 init();
 </script>
 </body></html>
-
-
-/* RPG 4.3.2：Grid 每個技能項目依內容自然計算高度，禁止等高列/固定列高造成詳情被下一張卡片覆蓋。 */
-.battle-action-grid{grid-auto-rows:max-content;grid-auto-flow:row;align-items:start;justify-items:stretch}
-.battle-action-grid>.battle-action{align-self:start;min-height:0;height:max-content;max-height:none;overflow:visible}
-.battle-action-grid>.battle-action.expanded{height:max-content;min-height:0;overflow:visible}
-.battle-action-grid>.battle-action>.skill-expanded{position:static;display:block;height:auto;min-height:0;max-height:none;overflow:visible;contain:none}
-.battle-action-grid>.battle-action>.skill-expanded>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:600px){.battle-action-grid{grid-auto-rows:max-content;align-items:start}.battle-action-grid>.battle-action,.battle-action-grid>.battle-action.expanded{height:max-content;min-height:0;max-height:none;overflow:visible}}
