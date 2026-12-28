@@ -1,4 +1,4 @@
-<!-- RPG 4.3.1 | Build: 2026-12-28 | 戰鬥操作調整為六列直向行動卡（普通攻擊＋最多五個職業技能），防禦與藥水固定並排於第七列；防禦顯示減傷與護盾摘要；藥水改為彈窗選擇種類（目前依既有資料支援生命藥水）；冒險圖鑑地圖與職業卡片統一三欄排列。修正展開技能詳情時卡片高度、文字溢出及施放按鈕被擠出問題；技能列表獨立伸縮/滾動，固定防禦藥水列。 -->
+<!-- RPG 4.3.2 | Build: 2026-12-28 | 戰鬥操作調整為六列直向行動卡（普通攻擊＋最多五個職業技能），防禦與藥水固定並排於第七列；防禦顯示減傷與護盾摘要；藥水改為彈窗選擇種類（目前依既有資料支援生命藥水）；冒險圖鑑地圖與職業卡片統一三欄排列。修正展開技能詳情時卡片高度、文字溢出及施放按鈕被擠出問題；技能列表獨立伸縮/滾動，固定防禦藥水列。進一步修正 Grid 隱式列高度，展開卡片依內容自然增高並推開後續卡片。 -->
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -277,3 +277,12 @@ function addDebugStats(){}
 init();
 </script>
 </body></html>
+
+
+/* RPG 4.3.2：Grid 每個技能項目依內容自然計算高度，禁止等高列/固定列高造成詳情被下一張卡片覆蓋。 */
+.battle-action-grid{grid-auto-rows:max-content;grid-auto-flow:row;align-items:start;justify-items:stretch}
+.battle-action-grid>.battle-action{align-self:start;min-height:0;height:max-content;max-height:none;overflow:visible}
+.battle-action-grid>.battle-action.expanded{height:max-content;min-height:0;overflow:visible}
+.battle-action-grid>.battle-action>.skill-expanded{position:static;display:block;height:auto;min-height:0;max-height:none;overflow:visible;contain:none}
+.battle-action-grid>.battle-action>.skill-expanded>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){.battle-action-grid{grid-auto-rows:max-content;align-items:start}.battle-action-grid>.battle-action,.battle-action-grid>.battle-action.expanded{height:max-content;min-height:0;max-height:none;overflow:visible}}
