@@ -1,985 +1,169 @@
 <!doctype html>
-<!--
-============================================
-遊戲名稱：深淵遠征 (Abyss Expedition)
-版本：v2.3
-更新日期：2026-12-28
-更新摘要：完整系統整修；六職業天賦分支與核心資源；成就分類與獎勵；六欄裝備與套裝；地城事件、精英怪與 Boss 階段；藥水耐受與戰鬥增益；存檔相容及手機直橫向排版。
-注意：本機存檔；尚未提供帳號雲端同步。
-============================================
--->
-
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111827"><title>深淵遠征｜回合制地下城 RPG</title>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111016">
+<title>深淵遠征 Abyss Expedition｜Roguelite RPG v4.0</title>
 <style>
-:root{--bg:#0b1020;--panel:#151d31;--panel2:#1d2942;--line:#34435f;--gold:#e8bd68;--text:#edf2ff;--muted:#aab6cc;--red:#ed7777;--green:#77d6a0;--blue:#82b9ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2943 0,#0b1020 55%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;min-height:100vh}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#263653;border-radius:12px;padding:11px 14px}button:active{transform:scale(.98)}button:disabled{opacity:.38;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.brand h1{font-size:22px;margin:0;color:var(--gold);letter-spacing:2px}.sub{font-size:12px;color:var(--muted)}.panel{background:linear-gradient(145deg,rgba(27,39,63,.97),rgba(17,26,44,.97));border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0003}.hidden{display:none!important}.title{font-size:20px;font-weight:800;margin:0 0 12px}.muted{color:var(--muted)}.gold{color:var(--gold)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.class-card{padding:14px;text-align:left;background:#1b2942;border:1px solid #40516e}.class-card.selected{border:2px solid var(--gold);background:#2a3550}.class-card .emoji{font-size:30px}.class-card strong{display:block;font-size:17px;margin:5px 0}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.stat{background:#10192b;border-radius:10px;padding:9px;text-align:center}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}.bar{height:9px;border-radius:20px;background:#0a1020;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--green);width:50%}.bar.hp i{background:#e66c77}.bar.mp i{background:#6ca9ee}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.actions button{text-align:left;min-height:56px}.actions small{display:block;color:#bdc9dc;font-size:11px;margin-top:3px}.primary{background:#76552b;border-color:#c59a52}.danger{background:#522b39}.good{background:#24513e}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.enemy{background:#291f2a;border:1px solid #69424e;border-radius:14px;padding:14px}.enemy .face{font-size:48px;text-align:center}.log{height:150px;overflow:auto;background:#0c1424;border-radius:12px;padding:10px;font-size:13px;line-height:1.7;color:#c6d2e6}.log p{margin:0;border-bottom:1px solid #ffffff0b;padding:3px 0}.room{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.room button{min-height:76px;background:#18243a}.room button.current{border-color:var(--gold);background:#3a3040}.tag{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:3px 8px;color:var(--muted)}.skillpoints{color:var(--gold)}.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal .panel{max-width:520px;width:100%;max-height:85vh;overflow:auto}.smallbtn{padding:7px 10px;font-size:13px}.footer{font-size:11px;color:#77859e;text-align:center;padding:20px}.notice{color:#f2d39a;font-size:13px}
-@media(min-width:760px){.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.grid{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:repeat(2,1fr)}}
-
-/* Mobile single-screen layout */
-html{height:100%;overflow:hidden}body{height:100%;min-height:0;overflow:hidden}.wrap{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding: max(8px,env(safe-area-inset-top)) 10px max(6px,env(safe-area-inset-bottom))}.brand{flex:0 0 auto;margin-bottom:6px}.brand h1{font-size:20px}.panel{margin:6px 0;padding:11px;border-radius:14px}.footer{display:none}#start{flex:1;min-height:0;overflow:auto}#start .title{margin-bottom:5px}#start>p{margin:4px 0 8px;font-size:13px}.class-card{padding:8px;min-height:0}.class-card .emoji{font-size:25px}.class-card strong{font-size:15px;margin:2px 0}.class-card p{margin-top:4px!important;font-size:11px!important}.class-card>span.muted{font-size:11px!important}.class-card>small{font-size:10px}.grid{gap:7px}#game{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#game>.panel:first-child{flex:0 0 auto;padding:8px;margin:4px 0}.stats{gap:5px;margin-top:7px!important}.stat{padding:5px}.stat b{font-size:15px}.stat small{font-size:10px}.stat .bar{height:6px}.layout{flex:1;min-height:0;display:block;overflow:hidden}.layout>div:first-child{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}.layout>div:last-child{display:none}.layout .panel{margin:5px 0}.layout #explore,.layout #battle{flex:1;min-height:0;overflow:auto}.layout #battle .enemy{padding:8px}.enemy .face{font-size:34px}.actions{gap:6px}.actions button{min-height:48px;padding:7px 9px;font-size:13px}.actions small{font-size:10px}.log{height:76px;min-height:52px;font-size:11px;line-height:1.45;padding:7px}.layout>div:first-child>.panel:last-child{flex:0 0 auto}.room{gap:5px}.room button{min-height:53px;padding:5px;font-size:12px}.row{gap:6px}.tag{font-size:10px}.smallbtn{padding:6px 8px}.modal{padding:10px}.modal .panel{max-height:90dvh;overflow:auto}.mobile-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.mobile-tools button{padding:6px 9px;font-size:11px}
-@media(max-height:740px){.brand{margin-bottom:3px}.brand h1{font-size:18px}.panel{padding:8px;margin:4px 0}.class-card{padding:6px}.class-card .emoji{font-size:21px}.class-card p{display:none}.log{height:58px}.enemy .face{font-size:28px}.actions button{min-height:43px}}
-@media(min-width:760px){body{overflow:auto;height:auto;min-height:100vh}.wrap{height:auto;min-height:100vh;overflow:visible;padding:18px}.footer{display:block}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}.layout>div:last-child{display:block}.log{height:150px}.mobile-tools{display:none}}
-</style></head><body><div class="wrap">
-<header class="brand"><div><h1>⚔ 深淵遠征</h1><div class="sub">ABYSS EXPEDITION · TURN-BASED DUNGEON RPG · v2.3</div></div><button class="smallbtn" onclick="showHelp()">玩法說明</button></header>
-<section id="start" class="panel"><h2 class="title">選擇你的職業</h2><p class="muted">深淵入口已經開啟。選擇你的道路，開始第一層攻略。</p><div id="classes" class="grid"></div><div class="row" style="margin-top:14px"><span class="notice">每個職業都有專屬天賦與技能。</span><button class="primary" onclick="startGame()">開始遠征 →</button></div></section>
-<section id="game" class="hidden">
-<div class="panel"><div class="row"><div><div class="sub">冒險者</div><h2 id="heroName" class="title" style="margin:2px 0">—</h2><span id="heroClass" class="tag"></span></div><div class="row"><span>🪙 <b id="gold">0</b></span><span>⭐ Lv.<b id="level">1</b></span><span>✨ <b id="exp">0</b>/<b id="nextExp">30</b></span></div></div><div class="stats" style="margin-top:12px"><div class="stat"><small>HP</small><b id="hpText">0/0</b><div class="bar hp"><i id="hpBar"></i></div></div><div class="stat"><small>MP</small><b id="mpText">0/0</b><div class="bar mp"><i id="mpBar"></i></div></div><div class="stat"><small>ATK</small><b id="atk">0</b></div><div class="stat"><small>DEF</small><b id="def">0</b></div><div class="stat"><small>暴擊</small><b id="crit">0%</b></div></div><div class="row" style="margin-top:10px"><span class="muted">🎒 藥水：<b id="potions">0</b></span><span class="muted">📍 地下城：第 <b id="floor">1</b> 層</span><span class="skillpoints">天賦點：<b id="points">0</b></span></div><div class="mobile-tools"><button onclick="openInventory()">🎒 背包</button><button onclick="openTalent()">📈 天賦</button><button onclick="openQuest()">📖 目標</button></div></div>
-<div class="layout"><div>
-<div id="explore" class="panel"><div class="row"><h2 class="title">🗺 地下城探索</h2><span class="tag" id="roomCount">房間 1 / 6</span></div><p id="roomDesc" class="muted">潮濕的石階向黑暗深處延伸。</p><div class="room" id="roomMap"></div><div class="row" style="margin-top:12px"><button onclick="usePotionOutside()">🧪 使用藥水</button><button onclick="openTown()">🏕 冒險者營地</button></div></div>
-<div id="battle" class="panel hidden"><div class="row"><h2 class="title">⚔ 戰鬥</h2><span class="tag" id="turnNo">第 1 回合</span></div><div class="enemy"><div class="face" id="enemyFace">👹</div><div class="row"><b id="enemyName">怪物</b><span class="tag" id="enemyType">普通</span></div><div class="bar hp"><i id="enemyBar"></i></div><div class="row"><small id="enemyHp">HP 0/0</small><small id="enemyIntent" class="notice">正在觀察你</small></div></div><p class="muted" style="font-size:13px">選擇你的行動。敵人的下一步行動會提前顯示。</p><div id="combatActions" class="actions"></div><div class="row" style="margin-top:10px"><button onclick="usePotionBattle()">🧪 使用藥水</button><button onclick="defend()">🛡 防禦</button></div></div>
-<div class="panel"><div class="row"><h3 class="title" style="font-size:16px">📜 冒險紀錄</h3><button class="smallbtn" onclick="clearLog()">清除</button></div><div class="log" id="log"></div></div>
-</div><div>
-<div class="panel"><h3 class="title" style="font-size:17px">🎒 裝備與背包</h3><div id="equipment" class="muted">尚未裝備物品</div><hr style="border-color:var(--line);border-width:1px 0 0;margin:12px 0"><h3 class="title" style="font-size:17px">📈 角色天賦</h3><div id="talents"></div></div>
-<div class="panel"><h3 class="title" style="font-size:17px">📖 遠征目標</h3><div id="quest" class="muted">擊敗本層 Boss，深入下一層。</div><div class="bar" style="margin-top:10px"><i id="questBar" style="background:var(--gold);width:0%"></i></div></div>
-</div></div></section>
-<div id="modal" class="modal hidden"><div class="panel"><div class="row"><h2 id="modalTitle" class="title">標題</h2><button class="smallbtn" onclick="closeModal()">關閉</button></div><div id="modalBody"></div></div></div>
-<div class="footer">深淵遠征 · 單機遊戲 · 進度自動儲存在此裝置</div></div>
-<script>
-const classes=[
-{id:'knight',name:'騎士',en:'Knight',emoji:'🛡️',desc:'堅不可摧的前線守衛。',talent:'鋼鐵意志：受到傷害降低 15%。',hp:145,mp:90,atk:13,def:9,crit:5,skills:[['盾擊','造成 145% 攻擊傷害，並使敵人下回合傷害降低。',12,1],['守護姿態','恢復 12 HP，並獲得 8 點防禦。',18,2],['破甲斬','造成 120% 攻擊傷害，無視 50% 防禦。',24,3]]},
-{id:'mage',name:'魔導士',en:'Mage',emoji:'🔮',desc:'操縱元素的遠程術士。',talent:'元素共鳴：技能傷害增加 20%。',hp:90,mp:140,atk:9,def:3,crit:8,skills:[['火球術','造成 190% 魔法傷害。',12,1],['冰霜牢籠','造成 100% 傷害，並降低敵人下回合傷害。',22,3],['奧術爆發','造成 260% 魔法傷害。',38,4]]},
-{id:'assassin',name:'刺客',en:'Assassin',emoji:'🗡️',desc:'擅長暴擊與毒素的暗影獵手。',talent:'致命本能：暴擊率增加 15%。',hp:105,mp:100,atk:15,def:4,crit:20,skills:[['背刺','造成 180% 傷害，敵人蓄力時必定暴擊。',15,1],['淬毒','接下來 3 次攻擊額外造成毒傷。',18,3],['致命一擊','造成 300% 傷害，消耗 20 HP。',30,4]]},
-{id:'ranger',name:'遊俠',en:'Ranger',emoji:'🏹',desc:'精準打擊敵人弱點的獵人。',talent:'狩獵直覺：每次攻擊有 25% 機率追加 50% 傷害（每次行動最多觸發一次）。',hp:115,mp:110,atk:13,def:5,crit:12,skills:[['連射','連續攻擊兩次，每次 75% 傷害。',16,1],['獵人標記','標記敵人，接下來兩次攻擊傷害增加 35%。',18,3],['穿透箭','造成 210% 傷害，無視 40% 防禦。',24,2]]},
-{id:'cleric',name:'牧師',en:'Cleric',emoji:'✨',desc:'以神聖力量治療並制裁敵人。',talent:'神恩：所有治療效果增加 25%。',hp:120,mp:120,atk:10,def:6,crit:7,skills:[['治療術','恢復 35% 最大生命。',22,2],['神聖制裁','造成 160% 神聖傷害。',18,2],['聖光庇護','恢復 20% 最大生命，並獲得 10 點防禦。',26,3]]},
-{id:'berserker',name:'狂戰士',en:'Berserker',emoji:'🪓',desc:'以生命為代價換取狂暴力量。',talent:'狂戰本能：HP 低於 50% 時，傷害提高 15%（最高僅此一層）。',hp:125,mp:95,atk:16,def:4,crit:10,skills:[['狂暴斬','造成 175% 攻擊傷害，消耗 8% 目前 HP。',14,1],['血腥渴望','造成 110% 傷害，並恢復造成傷害的 20% HP。',20,3],['狂戰怒火','接下來 2 次攻擊提高 35% 傷害，但防禦降低 4。',28,4]]}
-];
-const monsters=[{name:'洞穴史萊姆',face:'🟢',hp:38,atk:8,def:1,gold:8,exp:12,intents:['普通攻擊','蓄力撞擊']},{name:'腐化哥布林',face:'👺',hp:52,atk:11,def:2,gold:12,exp:16,intents:['快速斬擊','投擲毒刃']},{name:'骸骨戰士',face:'💀',hp:68,atk:13,def:5,gold:16,exp:20,intents:['重劈','架起骨盾']},{name:'深淵蝙蝠',face:'🦇',hp:45,atk:14,def:1,gold:14,exp:18,intents:['俯衝攻擊','吸血撕咬']},{name:'黑石魔像',face:'🗿',hp:105,atk:17,def:8,gold:28,exp:32,intents:['巨石重拳','蓄力粉碎']}];
-const bosses=[{name:'腐根巨蟲',face:'🐛',hp:180,atk:17,def:6,gold:100,exp:100,intents:['酸液噴吐','地底震擊','召喚幼蟲']},{name:'墮落騎士',face:'👹',hp:290,atk:23,def:10,gold:180,exp:160,intents:['深淵斬','黑暗衝鋒','蓄力終結']},{name:'熔岩巨龍',face:'🐉',hp:430,atk:30,def:13,gold:300,exp:260,intents:['龍焰吐息','龍尾橫掃','熔岩爆發']}];
-let g=null,selected='knight';const $=id=>document.getElementById(id);function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderClasses(){$('classes').innerHTML=classes.map(c=>`<button class="class-card ${selected===c.id?'selected':''}" onclick="selectClass('${c.id}')"><span class="emoji">${c.emoji}</span><strong>${c.name} <small class="muted">${c.en}</small></strong><span class="muted" style="font-size:12px">${c.desc}</span><p style="font-size:12px;margin-bottom:0"><b class="gold">天賦：</b>${c.talent}</p><small>HP ${c.hp} · ATK ${c.atk} · DEF ${c.def}</small></button>`).join('')};function selectClass(id){selected=id;renderClasses()}
-function startGame(){let c=classes.find(x=>x.id===selected);if(!c)return;closeModal();localStorage.removeItem('abyssSave');$('battle').classList.add('hidden');$('explore').classList.remove('hidden');$('log').innerHTML='';g={cls:c.id,name:c.name,level:1,xp:0,gold:30,hp:c.hp,maxHp:c.hp,mp:c.mp,maxMp:c.mp,atk:c.atk,def:c.def,crit:c.crit,potions:2,floor:1,room:0,rooms:6,skillPts:0,skills:[],weapon:null,armor:null,poison:0,mark:0,cooldowns:[0,0,0],rage:0,enemy:null,turn:1,defending:false,weak:false,won:0};$('start').classList.add('hidden');$('game').classList.remove('hidden');log('你踏入深淵入口。遠處傳來怪物的低吼。');render();makeRoomMap();save()}
-function log(t){let p=document.createElement('p');p.textContent=t;$('log').prepend(p)}function clearLog(){$('log').innerHTML=''}function render(){if(!g)return;let c=classes.find(x=>x.id===g.cls);$('heroName').textContent='冒險者';$('heroClass').textContent=c.emoji+' '+c.name+' · '+c.talent;$('gold').textContent=g.gold;$('level').textContent=g.level;$('exp').textContent=g.xp;$('nextExp').textContent=g.level*30;$('hpText').textContent=g.hp+'/'+g.maxHp;$('hpBar').style.width=Math.max(0,g.hp/g.maxHp*100)+'%';$('mpText').textContent=g.mp+'/'+g.maxMp;$('mpBar').style.width=Math.max(0,g.mp/g.maxMp*100)+'%';$('atk').textContent=g.atk+ (g.weapon?g.weapon.atk:0);$('def').textContent=g.def+(g.armor?g.armor.def:0);$('crit').textContent=g.crit+'%';$('potions').textContent=g.potions;$('floor').textContent=g.floor;$('points').textContent=g.skillPts;$('roomCount').textContent='房間 '+(g.room+1)+' / '+g.rooms;$('equipment').innerHTML=`武器：${g.weapon?g.weapon.name+'（攻擊 +'+g.weapon.atk+'）':'無'}<br>盔甲：${g.armor?g.armor.name+'（防禦 +'+g.armor.def+'）':'無'}<br><br><button class="smallbtn" onclick="openInventory()">查看背包 / 裝備</button>`;$('talents').innerHTML=`<p class="muted" style="font-size:13px">${c.talent}</p>${g.skillPts?`<button class="smallbtn primary" onclick="openTalent()">分配天賦點（${g.skillPts}）</button>`:''}<p class="muted" style="font-size:12px">技能：${c.skills.map(s=>s[0]).join('、')}</p>`;$('quest').textContent=`第 ${g.floor} 層：探索 ${g.rooms} 個房間並擊敗樓層 Boss。已擊敗 ${g.won} 隻怪物。`;$('questBar').style.width=(g.room/g.rooms*100)+'%';if(g.enemy)renderEnemy()}
-function makeRoomMap(){$('roomMap').innerHTML=Array.from({length:6},(_,i)=>`<button class="${i===g.room?'current':''}" ${i>g.room?'disabled':''} onclick="visitRoom(${i})">${i<g.room?'✓':i===5?'👑':'▣'}<br><small>${i===5?'Boss':i<g.room?'已探索':'房間 '+(i+1)}</small></button>`).join('')}
-function visitRoom(i){if(g.enemy||i!==g.room)return;if(i===5){startEnemy(true);return}let roll=Math.random();if(roll<.58){startEnemy(false);return}else if(roll<.78){let gold=12+g.floor*5;g.gold+=gold;log('你找到一個寶箱，獲得 '+gold+' 金幣。');if(Math.random()<.35){let item=loot();addItem(item);log('寶箱中還有裝備：'+item.name+'。')}}else if(roll<.9){let heal=Math.floor(g.maxHp*.2);g.hp=Math.min(g.maxHp,g.hp+heal);log('你在古老祭壇獲得祝福，恢復 '+heal+' HP。')}else{g.potions++;log('你在補給箱找到一瓶治療藥水。')}g.room++;render();makeRoomMap();save();if(g.room>=5){$('roomDesc').textContent='前方的 Boss 房傳來沉重的腳步聲。';}else $('roomDesc').textContent='你探索了房間。前方仍有未知的危險。'}
-function startEnemy(isBoss){let m;if(isBoss){let b=bosses[Math.min(g.floor-1,bosses.length-1)];m={...b,hp:b.hp+(g.floor-1)*75,maxHp:b.hp+(g.floor-1)*75,boss:true}}else{let b=monsters[Math.floor(Math.random()*Math.min(monsters.length,2+g.floor))];let mult=1+(g.floor-1)*.28;m={...b,hp:Math.round(b.hp*mult),maxHp:Math.round(b.hp*mult),atk:Math.round(b.atk*mult),def:b.def+Math.floor((g.floor-1)/2),boss:false}}m.intent=m.intents[Math.floor(Math.random()*m.intents.length)];g.enemy=m;g.turn=1;g.defending=false;$('explore').classList.add('hidden');$('battle').classList.remove('hidden');$('turnNo').textContent='第 1 回合';$('enemyIntent').textContent='預告：'+m.intent;log((isBoss?'Boss 出現：':'遭遇敵人：')+m.name+'！');renderEnemy();renderActions();save()}
-function renderEnemy(){let e=g.enemy;if(!e)return;$('enemyFace').textContent=e.face;$('enemyName').textContent=e.name;$('enemyType').textContent=e.boss?'樓層 Boss':'怪物';$('enemyHp').textContent='HP '+e.hp+'/'+e.maxHp;$('enemyBar').style.width=Math.max(0,e.hp/e.maxHp*100)+'%';$('enemyIntent').textContent='預告：'+e.intent}
-function renderActions(){let c=classes.find(x=>x.id===g.cls);let basic=`<button onclick="attack()">⚔ 普通攻擊<small>不消耗 MP</small></button>`;let skill=c.skills.map((s,i)=>{let cd=(g.cooldowns||[0,0,0])[i]||0,disabled=g.mp<s[2]||cd>0;return `<button ${disabled?'disabled':''} onclick="skill(${i})">✨ ${s[0]}<small>${s[1]} · MP ${s[2]} · ${cd>0?'冷卻 '+cd+' 回合':'可使用'}</small></button>`}).join('');$('combatActions').innerHTML=basic+skill}
-function damageEnemy(amount,ignore=0){let e=g.enemy;if(!e)return;let dmg=Math.max(1,Math.floor(amount-Math.floor(e.def*(1-ignore))));if(g.mark>0){dmg=Math.floor(dmg*1.35);g.mark--}if(g.cls==='berserker'&&g.hp<=g.maxHp*.5)dmg=Math.floor(dmg*1.15);if(g.rage>0)dmg=Math.floor(dmg*1.35);let crit=Math.random()*100<g.crit;if(crit)dmg=Math.floor(dmg*1.6);e.hp-=dmg;log(`你對 ${e.name} 造成 ${dmg} 點${crit?'暴擊':''}傷害。`);if(g.poison>0){let pd=5+g.level*2;e.hp-=pd;g.poison--;log('毒素造成 '+pd+' 點額外傷害。')}renderEnemy();if(e.hp<=0)winBattle()}
-function attack(){if(!g.enemy)return;let c=classes.find(x=>x.id===g.cls),dmg=g.atk+(g.weapon?g.weapon.atk:0);if(g.cls==='berserker'&&g.hp<=g.maxHp*.5)dmg*=1.15;damageEnemy(dmg);if(g.enemy&&g.cls==='ranger'&&Math.random()<.25)damageEnemy(dmg*.5);if(g.rage>0)g.rage--;if(g.enemy)enemyTurn();renderActions();save()}
-function skill(i){if(!g.enemy)return;let c=classes.find(x=>x.id===g.cls),e=g.enemy,meta=c.skills[i];g.cooldowns=g.cooldowns||[0,0,0];if(!meta||g.mp<meta[2]||g.cooldowns[i]>0){log('MP 不足或技能仍在冷卻中。');return}if(g.cls==='assassin'&&i===2&&g.hp<=20){log('生命值不足，無法施放致命一擊。');return}g.mp-=meta[2];g.cooldowns[i]=meta[3]+1;switch(g.cls){case'knight':if(i===0){damageEnemy(g.atk*1.45);if(g.enemy)g.enemy.weaken=true}else if(i===1){g.hp=Math.min(g.maxHp,g.hp+12);g.tempDef=8;log('你進入守護姿態，恢復 12 HP。')}else damageEnemy(g.atk*1.2,.5);break;case'mage':if(i===0)damageEnemy(g.atk*1.9*1.2);else if(i===1){damageEnemy(g.atk*1.0*1.2);if(g.enemy)g.enemy.weaken=true}else damageEnemy(g.atk*2.6*1.2);break;case'assassin':if(i===0){let old=g.crit;if(e.intent.includes('蓄力'))g.crit=100;damageEnemy(g.atk*1.8);g.crit=old}else if(i===1){g.poison=3;log('你將刀刃淬毒，接下來三次攻擊附帶毒傷。')}else{g.hp=Math.max(1,g.hp-20);damageEnemy(g.atk*3)}break;case'ranger':if(i===0){damageEnemy(g.atk*.75);if(g.enemy)damageEnemy(g.atk*.75)}else if(i===1){g.mark=2;log('你標記了敵人的弱點。')}else damageEnemy(g.atk*2.1,.4);break;case'cleric':if(i===0){let h=Math.floor(g.maxHp*.35*1.25);g.hp=Math.min(g.maxHp,g.hp+h);log('神聖治療恢復 '+h+' HP。')}else if(i===1)damageEnemy(g.atk*1.6);else{let h=Math.floor(g.maxHp*.2*1.25);g.hp=Math.min(g.maxHp,g.hp+h);g.tempDef=10;log('聖光庇護恢復 '+h+' HP，並提升防禦。')}break;case'berserker':if(i===0){g.hp=Math.max(1,g.hp-Math.ceil(g.hp*.08));damageEnemy(g.atk*1.75)}else if(i===1){let before=e.hp;damageEnemy(g.atk*1.1);let dealt=Math.max(0,before-e.hp);g.hp=Math.min(g.maxHp,g.hp+Math.floor(dealt*.2));log('血腥渴望恢復生命。')}else{g.rage=2;g.tempDef=-4;log('狂戰怒火燃起，接下來兩次攻擊提高 35% 傷害。')}break;}if(g.cls==='berserker'&&i!==2&&g.rage>0)g.rage--;if(g.enemy)enemyTurn();render();renderActions();save()}
-function enemyTurn(){let e=g.enemy;if(!e)return;let action=e.intent;let base=e.atk;if(e.weaken){base=Math.floor(base*.65);e.weaken=false}if(action.includes('蓄力')){log(e.name+'正在蓄力，暫時沒有造成傷害！');e.charged=true}else if(action.includes('架起骨盾')){e.def+=4;log(e.name+'架起骨盾，防禦提高。')}else if(action.includes('召喚幼蟲')){let d=Math.max(2,Math.floor(base*.5));takeDamage(d);log(e.name+'召喚幼蟲，造成 '+d+' 點傷害。')}else{let mult=action.includes('重劈')||action.includes('粉碎')||action.includes('龍焰')?1.5:1;if(e.charged){mult=2.1;e.charged=false;log(e.name+'釋放蓄力攻擊！')}let raw=Math.floor(base*mult);if(action.includes('毒')){raw+=3;g.poisoned=2}if(action.includes('吸血')){e.hp=Math.min(e.maxHp,e.hp+Math.floor(raw*.4))}let dmg=takeDamage(raw);log(e.name+'使用「'+action+'」，造成 '+dmg+' 點傷害。')}g.tempDef=0;g.defending=false;g.mp=Math.min(g.maxMp,g.mp+5);g.cooldowns=(g.cooldowns||[0,0,0]).map(v=>Math.max(0,v-1));if(g.hp<=0){gameOver();return}g.turn++;e.intent=e.intents[Math.floor(Math.random()*e.intents.length)];$('turnNo').textContent='第 '+g.turn+' 回合';$('enemyIntent').textContent='預告：'+e.intent;render();renderActions();save()}
-function takeDamage(raw){let c=classes.find(x=>x.id===g.cls);let reduction=g.def+(g.armor?g.armor.def:0)+(g.tempDef||0);let dmg=Math.max(1,Math.floor(raw-reduction));if(g.cls==='knight')dmg=Math.ceil(dmg*.85);if(g.defending)dmg=Math.ceil(dmg*.5);g.hp=Math.max(0,g.hp-dmg);return dmg}
-function defend(){if(!g.enemy)return;g.defending=true;log('你採取防禦姿態，下一次受到的傷害減半。');enemyTurn()}
-function usePotionBattle(){if(!g.potions||g.hp===g.maxHp){log(g.potions?'生命值已滿。':'沒有治療藥水了。');return}g.potions--;let h=Math.floor(g.maxHp*.4);g.hp=Math.min(g.maxHp,g.hp+h);log('使用治療藥水，恢復 '+h+' HP。');if(g.enemy)enemyTurn();render()}
-function usePotionOutside(){if(!g.potions||g.hp===g.maxHp){log(g.potions?'生命值已滿。':'沒有治療藥水了。');return}g.potions--;let h=Math.floor(g.maxHp*.4);g.hp=Math.min(g.maxHp,g.hp+h);log('使用治療藥水，恢復 '+h+' HP。');render();save()}
-function winBattle(){let e=g.enemy;g.cooldowns=[0,0,0];log('擊敗 '+e.name+'！獲得 '+e.gold+' 金幣與 '+e.exp+' 經驗值。');g.gold+=e.gold;gainExp(e.exp);g.won++;if(e.boss){log('Boss 倒下了！你打開了通往下一層的入口。');g.floor++;g.room=0;g.rooms=6;g.hp=Math.min(g.maxHp,g.hp+Math.floor(g.maxHp*.25));g.potions++;setTimeout(()=>showReward(),250)}else{g.room++;if(Math.random()<.2){let item=loot();addItem(item);log('怪物掉落裝備：'+item.name+'。')}}g.enemy=null;$('battle').classList.add('hidden');$('explore').classList.remove('hidden');$('roomDesc').textContent=e.boss?'你擊敗了樓層守衛，前方出現更深的階梯。':'戰鬥結束。你可以繼續探索。';render();makeRoomMap();save()}
-function gainExp(n){g.xp+=n;while(g.xp>=g.level*30){g.xp-=g.level*30;g.level++;g.skillPts++;g.maxHp+=10;g.hp=Math.min(g.maxHp,g.hp+20);g.atk+=2;g.def+=1;log('升級！現在是 Lv.'+g.level+'，獲得 1 點天賦點。')}}
-function loot(){let items=[{name:'傭兵長劍',type:'weapon',atk:4},{name:'符文短杖',type:'weapon',atk:5},{name:'獵魔匕首',type:'weapon',atk:6},{name:'鎖子甲',type:'armor',def:3},{name:'守護胸甲',type:'armor',def:5}];return {...items[Math.floor(Math.random()*items.length)]}}
-function addItem(item){g.inventory=g.inventory||[];g.inventory.push(item);render()}
-function showReward(){showModal('樓層突破！',`<p>你已深入第 ${g.floor} 層。</p><p>獲得一瓶治療藥水，並恢復部分生命。</p><button class="primary" onclick="closeModal();render();makeRoomMap()">繼續深入</button>`)}
-function openQuest(){showModal('遠征目標',`<p>${$('quest').textContent}</p><div class="bar"><i style="background:var(--gold);width:${g.room/g.rooms*100}%"></i></div><p>已擊敗 ${g.won} 隻怪物。</p>`)}function openTown(){showModal('冒險者營地',`<p>在營地中補給，準備下一場戰鬥。</p><p>🧪 治療藥水：恢復 40% 最大 HP，價格 25 金幣。</p><button onclick="buyPotion()">購買藥水（25G）</button><p>🛡 修整：恢復 30% 最大 HP，價格 20 金幣。</p><button onclick="rest()">休息恢復（20G）</button>`)}function buyPotion(){if(g.gold<25){log('金幣不足。');return}g.gold-=25;g.potions++;log('購買一瓶治療藥水。');closeModal();render();save()}function rest(){if(g.gold<20){log('金幣不足。');return}g.gold-=20;let h=Math.floor(g.maxHp*.3);g.hp=Math.min(g.maxHp,g.hp+h);log('休息恢復 '+h+' HP。');closeModal();render();save()}
-function openInventory(){let arr=g.inventory||[];showModal('背包與裝備',arr.length?arr.map((it,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${it.name}（${it.type==='weapon'?'攻擊':'防禦'} +${it.type==='weapon'?it.atk:it.def}）</span><button class="smallbtn" onclick="equip(${i})">裝備</button></div>`).join(''):'<p class="muted">背包目前是空的。探索寶箱或擊敗怪物取得裝備。</p>')}
-function equip(i){let it=g.inventory[i];if(it.type==='weapon')g.weapon=it;else g.armor=it;g.inventory.splice(i,1);log('已裝備 '+it.name+'。');openInventory();render();save()}
-function openTalent(){showModal('天賦強化',`<p>選擇一項永久強化（剩餘 ${g.skillPts} 點）。</p><div class="actions"><button onclick="upgrade('hp')">❤️ 體魄強化<small>最大 HP +20</small></button><button onclick="upgrade('atk')">⚔ 力量強化<small>攻擊 +3</small></button><button onclick="upgrade('def')">🛡 堅韌強化<small>防禦 +2</small></button><button onclick="upgrade('crit')">🎯 精準強化<small>暴擊率 +3%</small></button></div>`)}function upgrade(k){if(!g.skillPts)return;g.skillPts--;if(k==='hp'){g.maxHp+=20;g.hp+=20}else if(k==='atk')g.atk+=3;else if(k==='def')g.def+=2;else g.crit+=3;log('天賦強化完成。');openTalent();render();save()}
-function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.remove('hidden')}function closeModal(){$('modal').classList.add('hidden')}function showHelp(){showModal('遊戲說明',`<p>這是一款純回合制地下城 RPG。所有戰鬥都由你選擇行動，不需要即時操作。</p><ul><li>普通攻擊：造成基礎攻擊傷害。</li><li>職業技能：依職業有不同效果。</li><li>防禦：下一次受到傷害減半。</li><li>藥水：恢復最大生命值的 40%。</li><li>敵人行動會預先顯示，方便你安排策略。</li><li>擊敗 Boss 可深入下一層。</li><li>進度會儲存在目前裝置的瀏覽器中。</li></ul><p class="notice">注意：清除瀏覽器網站資料可能會刪除存檔。</p>`)}function gameOver(){localStorage.removeItem('abyssSave');showModal('遠征失敗',`<p>你的生命值歸零，這次遠征結束。</p><p>你已擊敗 ${g.won} 隻怪物，抵達第 ${g.floor} 層。</p><button class="primary" onclick="newRun()">重新開始</button>`)}function newRun(){localStorage.removeItem('abyssSave');g=null;selected='knight';closeModal();$('game').classList.add('hidden');$('start').classList.remove('hidden');$('battle').classList.add('hidden');$('explore').classList.remove('hidden');$('log').innerHTML='';$('combatActions').innerHTML='';$('roomMap').innerHTML='';$('roomDesc').textContent='潮濕的石階向黑暗深處延伸。';$('start').scrollTop=0;renderClasses()}
-function save(){try{localStorage.setItem('abyssSave',JSON.stringify(g))}catch(e){}}function load(){try{let s=localStorage.getItem('abyssSave');if(s){g=JSON.parse(s);let savedClass=classes.find(x=>x.id===g.cls);if(!savedClass)throw new Error('invalid save');if(!g.maxMp){g.maxMp=savedClass.mp;g.mp=g.maxMp}g.cooldowns=g.cooldowns||[0,0,0];g.rage=g.rage||0;$('start').classList.add('hidden');$('game').classList.remove('hidden');render();makeRoomMap();if(g.enemy){$('explore').classList.add('hidden');$('battle').classList.remove('hidden');renderActions();renderEnemy()}log('已讀取上次的遠征進度。')}}catch(e){}}renderClasses();load();
-</script>
-<script>
-/* Abyss Expedition v2.0 feature layer */
-const META_KEY='abyssMetaV11', SAVE_KEY='abyssSave';
-const rarity={common:{label:'普通',color:'#e5e7eb',bg:'#293241'},rare:{label:'稀有',color:'#60a5fa',bg:'#142b4d'},epic:{label:'史詩',color:'#c084fc',bg:'#38204f'},legendary:{label:'傳說',color:'#fbbf24',bg:'#503b18'},mythic:{label:'神話',color:'#f87171',bg:'#541f28'}};
-const potionDefs={
- hpSmall:{name:'小型生命藥水',icon:'🧪',kind:'hp',rarity:'common',desc:'固定恢復 100 HP。',value:100,price:18},
- hpLarge:{name:'大型生命精華',icon:'❤️',kind:'hp',rarity:'rare',desc:'恢復最大 HP 的 30%。',value:.30,percent:true,price:95},
- mpSmall:{name:'小型魔力藥水',icon:'🔹',kind:'mp',rarity:'common',desc:'固定恢復 45 MP。',value:45,price:20},
- mpLarge:{name:'大型魔力精華',icon:'💠',kind:'mp',rarity:'rare',desc:'恢復最大 MP 的 35%。',value:.35,percent:true,price:100},
- antidote:{name:'解毒藥水',icon:'🟣',kind:'cleanse',rarity:'common',desc:'解除中毒與一般負面狀態。',value:0,price:28},
- strength:{name:'力量藥水',icon:'🟠',kind:'buffAtk',rarity:'rare',desc:'ATK 提高 10%，持續 3 回合；可疊加。',value:10,duration:3,price:55},
- guard:{name:'鐵壁藥水',icon:'🛡️',kind:'buffDef',rarity:'rare',desc:'DEF 提高 8，持續 3 回合；可疊加。',value:8,duration:3,price:52},
- focus:{name:'精準藥水',icon:'🎯',kind:'buffCrit',rarity:'epic',desc:'暴擊率提高 5%，持續 3 回合；可疊加。',value:5,duration:3,price:85},
- regen:{name:'再生藥水',icon:'🌿',kind:'regen',rarity:'rare',desc:'接下來 3 回合，每回合恢復 8% 最大 HP。',value:.08,duration:3,price:68},
- ward:{name:'元素抗性藥水',icon:'🔰',kind:'resist',rarity:'epic',desc:'受到的元素與異常傷害降低 20%，持續 3 回合。',value:20,duration:3,price:90}
-};
-const equipmentPool=[
-{name:'傭兵長劍',slot:'weapon',icon:'⚔️',atk:5,rarity:'common',desc:'可靠的制式長劍。'},
-{name:'符文短杖',slot:'weapon',icon:'🪄',atk:4,matk:7,rarity:'rare',desc:'刻有古代符文的短杖。'},
-{name:'獵魔匕首',slot:'weapon',icon:'🗡️',atk:7,crit:2,rarity:'rare',desc:'適合快速突襲的匕首。'},
-{name:'深淵巨劍',slot:'weapon',icon:'🗡️',atk:14,crit:-1,rarity:'epic',desc:'沉重但威力驚人的巨劍。'},
-{name:'遠古戰斧',slot:'weapon',icon:'🪓',atk:17,rarity:'legendary',desc:'蘊含遠古力量的戰斧。'},
-{name:'鎖子甲',slot:'armor',icon:'🥋',def:4,rarity:'common',desc:'基本防護盔甲。'},
-{name:'守護胸甲',slot:'armor',icon:'🛡️',def:8,hp:20,rarity:'rare',desc:'提供額外生命與防護。'},
-{name:'龍鱗鎧甲',slot:'armor',icon:'🐉',def:13,hp:35,rarity:'legendary',desc:'以古龍鱗片打造的鎧甲。'},
-{name:'旅者頭盔',slot:'head',icon:'⛑️',def:2,hp:8,rarity:'common',desc:'輕便的頭部防具。'},
-{name:'深淵王冠',slot:'head',icon:'👑',def:4,mp:25,rarity:'epic',desc:'提升魔力上限的古老王冠。'},
-{name:'鋼鐵護手',slot:'hands',icon:'🧤',def:3,atk:2,rarity:'rare',desc:'兼顧攻防的護手。'},
-{name:'疾風戰靴',slot:'feet',icon:'🥾',def:2,crit:2,rarity:'rare',desc:'提高行動靈活性的戰靴。'},
-{name:'生命護符',slot:'accessory',icon:'📿',hp:30,rarity:'epic',desc:'持有者最大 HP 提高。'},
-{name:'深淵之眼',slot:'accessory',icon:'🔮',atk:4,crit:4,rarity:'mythic',desc:'凝視深淵的神秘核心。'}
-];
-const slotNames={weapon:'武器',head:'頭盔',armor:'盔甲',hands:'護手',feet:'鞋子',accessory:'飾品'};
-function readMeta(){try{return JSON.parse(localStorage.getItem(META_KEY))||{classes:{},achievements:{},unlocked:{}}}catch(e){return {classes:{},achievements:{},unlocked:{}}}}
-let meta=readMeta();meta.totals=meta.totals||{kills:0,bosses:0,heals:0,bestFloor:0};function saveMeta(){localStorage.setItem(META_KEY,JSON.stringify(meta))}function classMeta(id){meta.classes[id]=meta.classes[id]||{points:0,spent:0,tree:{},runs:0,bosses:0,bestFloor:0,totals:{kills:0,heals:0,blocks:0}};return meta.classes[id]}
-const achievementDefs=[
-{id:'firstBoss',name:'初次突破',desc:'首次擊敗任一樓層 Boss。',goal:1,key:'bosses',reward:'永久能力點 +2',points:2},
-{id:'floor5',name:'深入深淵',desc:'單一職業最高抵達第 5 層。',goal:5,key:'bestFloor',reward:'永久能力點 +3',points:3},
-{id:'kills50',name:'百戰磨礪',desc:'累積擊敗 50 隻怪物。',goal:50,key:'kills',reward:'永久能力點 +2',points:2},
-{id:'healer',name:'生命守望者',desc:'累積恢復 1000 HP。',goal:1000,key:'heals',reward:'牧師聖光外觀解鎖',points:0},
-{id:'allClasses',name:'多面冒險者',desc:'至少使用三種不同職業開始冒險。',goal:3,key:'classesUsed',reward:'稱號：百職旅人',points:0}
-];
-function achProgress(def){if(def.key==='classesUsed')return Object.keys(meta.classes).filter(k=>meta.classes[k].runs>0).length;if(def.key==='bestFloor')return Math.max(meta.totals.bestFloor||0,...Object.values(meta.classes).map(x=>x.bestFloor||0));return meta.totals[def.key]||0}
-function checkAchievements(){achievementDefs.forEach(a=>{if(!meta.achievements[a.id]&&achProgress(a)>=a.goal){meta.achievements[a.id]={done:true,claimed:false};log('成就完成：'+a.name+'！可至成就頁領取獎勵。')}});saveMeta()}
-function rarityStyle(r){let x=rarity[r]||rarity.common;return `color:${x.color};background:${x.bg};border-color:${x.color};`}
-function itemCard(icon,name,r,sub,on,long=true){let x=rarity[r]||rarity.common;return `<button class="item-card rarity-${r||'common'}" style="${rarityStyle(r)}" onclick="${on}" ${long?`oncontextmenu="event.preventDefault();${on.replace(/\(.*\)/,'DetailsByName(\'')}}"`:''}><span class="item-icon">${icon}</span><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</button>`}
-function injectV11UI(){
- const head=document.querySelector('.brand');if(head&&!$('restartTop')){let b=document.createElement('button');b.id='restartTop';b.className='smallbtn';b.textContent='↻ 重新開始';b.onclick=()=>confirmRestart();head.appendChild(b)}
- const tools=document.querySelector('.mobile-tools');if(tools&&!$('achBtn'))tools.insertAdjacentHTML('beforeend','<button id="achBtn" onclick="openAchievements()">🏆 成就</button><button onclick="openEquipmentManager()">⚔ 裝備</button><button onclick="openSaveTools()">💾 存檔</button>');
- const desk=document.querySelector('.brand');if(desk&&!$('desktopTools')){let d=document.createElement('div');d.id='desktopTools';d.className='desktop-tools';d.innerHTML='<button class="smallbtn" onclick="openInventory()">🎒 背包</button><button class="smallbtn" onclick="openTalent()">🌱 永久天賦</button><button class="smallbtn" onclick="openAchievements()">🏆 成就</button><button class="smallbtn" onclick="openEquipmentManager()">⚔ 裝備</button><button class="smallbtn" onclick="openSaveTools()">💾 存檔</button>';head.appendChild(d)}
- let s=document.createElement('style');s.textContent=`.desktop-tools{display:flex;gap:6px;flex-wrap:wrap}.brand{gap:8px;flex-wrap:wrap}.item-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:90px;padding:7px;border:1px solid;border-radius:12px;width:100%;font-size:12px;box-shadow:inset 0 0 12px #ffffff08}.item-card .item-icon{font-size:25px}.item-card small{opacity:.8}.rarity-epic{box-shadow:0 0 7px #c084fc33,inset 0 0 12px #c084fc12}.rarity-legendary{animation:goldGlow 3s ease-in-out infinite}.rarity-mythic{animation:redPulse 2.6s ease-in-out infinite}@keyframes goldGlow{50%{box-shadow:0 0 10px #fbbf2455,inset 0 0 15px #fbbf2418}}@keyframes redPulse{50%{box-shadow:0 0 13px #f8717166,inset 0 0 15px #f8717120}}.inv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{padding:7px 10px;font-size:12px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}.compare>div{background:#0e1728;border:1px solid var(--line);border-radius:10px;padding:10px}.delta-up{color:#77d6a0}.delta-down{color:#ed7777}.detail-icon{font-size:42px;text-align:center}.statline{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff12}.tree-node{background:#1b2942;border:1px solid #53627c;border-radius:10px;padding:10px;margin:7px 0}.tree-node.locked{opacity:.55}.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 8px;font-size:11px;color:var(--muted)}.tip{font-size:12px;color:var(--muted);line-height:1.6}@media(max-width:759px){.desktop-tools{display:none}.brand{align-items:flex-start}.inv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.modal .panel{padding:12px}}@media(prefers-reduced-motion:reduce){.rarity-legendary,.rarity-mythic{animation:none}}`;
- document.head.appendChild(s);
-}
-function confirmRestart(){if(!g){newRun();return}showModal('重新開始冒險',`<p>確定要放棄目前這次冒險，返回職業選擇頁面嗎？</p><p class="tip">本次等級、裝備、金幣及樓層進度會重置；永久天賦與成就紀錄會保留。</p><div class="row"><button onclick="closeModal()">取消</button><button class="primary" onclick="newRun()">確定重新開始</button></div>`)}
-const oldStartGame=startGame;
-startGame=function(){let c=classes.find(x=>x.id===selected);if(!c)return;let cm=classMeta(c.id);cm.runs++;meta.unlocked[c.id]=true;saveMeta();closeModal();localStorage.removeItem(SAVE_KEY);$('battle').classList.add('hidden');$('explore').classList.remove('hidden');$('log').innerHTML='';let p=cm.tree||{};let hpBonus=(p.vitality||0)*12,atkBonus=(p.power||0)*2,defBonus=(p.guard||0)*2,mpBonus=(p.mind||0)*10;g={cls:c.id,name:c.name,level:1,xp:0,gold:45,hp:c.hp+hpBonus,maxHp:c.hp+hpBonus,mp:c.mp+mpBonus,maxMp:c.mp+mpBonus,atk:c.atk+atkBonus,def:c.def+defBonus,crit:c.crit,potions:0,inventory:[],potionsBag:{hpSmall:3,mpSmall:1,antidote:1},equipment:{},weapon:null,armor:null,floor:1,room:0,rooms:6,skillPts:0,poison:0,poisoned:0,mark:0,cooldowns:[0,0,0],rage:0,enemy:null,turn:1,defending:false,weak:false,won:0,tolerance:{hp:0,mp:0,buff:{},lastHp:-99,lastMp:-99,lastBuff:{}},buffs:[],runPotionNotice:false,runBosses:0};$('start').classList.add('hidden');$('game').classList.remove('hidden');log('你踏入深淵入口。永久天賦已套用。');render();makeRoomMap();save()};
-const oldNewRun=newRun;
-newRun=function(){if(g){let cm=classMeta(g.cls);cm.bestFloor=Math.max(cm.bestFloor,g.floor);checkAchievements()}localStorage.removeItem(SAVE_KEY);g=null;selected='knight';closeModal();$('game').classList.add('hidden');$('start').classList.remove('hidden');$('battle').classList.add('hidden');$('explore').classList.remove('hidden');$('log').innerHTML='';$('combatActions').innerHTML='';$('roomMap').innerHTML='';$('roomDesc').textContent='潮濕的石階向黑暗深處延伸。';$('start').scrollTop=0;renderClasses()};
-const oldGameOver=gameOver;
-gameOver=function(){let cm=classMeta(g.cls);cm.bestFloor=Math.max(cm.bestFloor,g.floor);cm.totals.kills+=g.won;checkAchievements();saveMeta();localStorage.removeItem(SAVE_KEY);showModal('遠征失敗',`<p>你的生命值歸零，這次遠征結束。</p><p>本次擊敗 ${g.won} 隻怪物，抵達第 ${g.floor} 層。</p><p class="tip">永久天賦、成就與已解鎖獎勵不會消失。</p><button class="primary" onclick="newRun()">重新開始</button>`)};
-const oldRender=render;
-render=function(){if(!g)return;oldRender();$('potions').textContent=Object.values(g.potionsBag||{}).reduce((a,b)=>a+b,0);let equipped=Object.entries(g.equipment||{}).filter(([k,v])=>v).map(([k,v])=>`${slotNames[k]}：${v.name}`).join('<br>');$('equipment').innerHTML=(equipped||'尚未裝備物品')+`<br><br><button class="smallbtn" onclick="openInventory()">查看背包</button><button class="smallbtn" onclick="openEquipmentManager()">裝備管理</button>`;};
-function inventoryCount(){return Object.values(g.potionsBag||{}).reduce((a,b)=>a+b,0)+(g.inventory||[]).length}
-function addPotion(id,n=1){g.potionsBag=g.potionsBag||{};g.potionsBag[id]=(g.potionsBag[id]||0)+n;}
-function usePotion(id){if(!g)return;let d=potionDefs[id];if(!d||!(g.potionsBag?.[id]>0)){log('背包中沒有這種藥水。');return}let tol=g.tolerance||(g.tolerance={hp:0,mp:0,buff:{},lastHp:-99,lastMp:-99,lastBuff:{}});let pct=1;if(d.kind==='hp'||d.kind==='mp'){let key=d.kind,last=key==='hp'?'lastHp':'lastMp';if(g.enemy&&g.turn-(tol[last]??-99)<=1)pct=Math.max(.25,Math.pow(.5,tol[key]||0));else tol[key]=0;tol[key]=(tol[key]||0)+1;tol[last]=g.turn}else if(d.kind.startsWith('buff')||d.kind==='resist'||d.kind==='regen'){let key=d.kind;let last=tol.lastBuff[key]??-99;if(g.enemy&&g.turn-last<=1)pct=Math.max(.25,Math.pow(.5,tol.buff[key]||0));else tol.buff[key]=0;tol.buff[key]=(tol.buff[key]||0)+1;tol.lastBuff[key]=g.turn}
- g.potionsBag[id]--;let val=d.percent?Math.floor((d.kind==='hp'?g.maxHp:g.maxMp)*d.value):d.value;val=Math.floor(val*pct);
- if(d.kind==='hp'){let h=Math.min(g.maxHp-g.hp,val);g.hp+=h;classMeta(g.cls).totals.heals+=h;meta.totals.heals=(meta.totals.heals||0)+h;log(`${d.name}恢復 ${h} HP（本次效果 ${Math.round(pct*100)}%）。`)}
- else if(d.kind==='mp'){let h=Math.min(g.maxMp-g.mp,val);g.mp+=h;log(`${d.name}恢復 ${h} MP（本次效果 ${Math.round(pct*100)}%）。`)}
- else if(d.kind==='cleanse'){g.poison=0;g.poisoned=0;g.weak=false;log('負面狀態已解除。')}
- else {g.buffs=g.buffs||[];let amount=d.kind==='regen'?d.value:d.value*pct;g.buffs.push({kind:d.kind,value:amount,duration:d.duration,name:d.name});log(`${d.name}生效，效果已疊加（本次強度 ${Math.round(pct*100)}%）。`)}
- if(!g.runPotionNotice){g.runPotionNotice=true;showPotionNotice()}render();save();checkAchievements();if($('modal').classList.contains('hidden')){} }
-function showPotionNotice(){showModal('藥水使用與耐受提醒',`<p>藥水不消耗主要行動，每回合使用數量不限。</p><ul><li>HP 與 MP 藥水分開計算耐受。</li><li>同類增益藥水可疊加，但連續使用會降低新增效果。</li><li>同類藥水停止使用一個完整回合後，耐受恢復。</li><li>增益藥水各自計算耐受，效果依持續回合倒數。</li></ul><p class="tip">本次冒險只提醒一次，可隨時從背包查看藥水詳情。</p><button class="primary" onclick="closeModal()">了解</button>`)}
-function potionDetail(id){let d=potionDefs[id],r=rarity[d.rarity];showModal(d.name,`<div class="detail-icon">${d.icon}</div><p style="color:${r.color};font-weight:800">${r.label}</p><p>${d.desc}</p><hr style="border-color:var(--line)"><b>耐受規則</b><ul><li>同類藥水連續使用時，新增加的效果依序為 100%、50%、25%，最低 25%。</li><li>HP 與 MP 分開計算；不同增益種類也分開計算。</li><li>停止使用一個完整回合後恢復正常效果。</li></ul><p class="tip">戰鬥中使用不消耗主要行動，且不會觸發敵人回合。</p><button class="primary" onclick="usePotion('${id}');openInventory()">使用（${g.potionsBag[id]||0}）</button>`)}
-let invTab='all',invSort='rarity';function openInventory(){if(!g)return;let arr=[...(g.inventory||[])];if(invSort==='rarity'){let order={common:0,rare:1,epic:2,legendary:3,mythic:4};arr.sort((a,b)=>(order[b.rarity]||0)-(order[a.rarity]||0))}else if(invSort==='atk')arr.sort((a,b)=>(b.atk||0)-(a.atk||0));else if(invSort==='def')arr.sort((a,b)=>(b.def||0)-(a.def||0));else if(invSort==='name')arr.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant'));let tabs=[['all','全部'],['equipment','裝備'],['potions','藥水'],['materials','素材'],['other','其他']];let body=`<div class="row"><span class="tip">排序</span><select onchange="invSort=this.value;openInventory()"><option value="rarity" ${invSort==='rarity'?'selected':''}>稀有度</option><option value="atk" ${invSort==='atk'?'selected':''}>攻擊力</option><option value="def" ${invSort==='def'?'selected':''}>防禦力</option><option value="name" ${invSort==='name'?'selected':''}>名稱</option></select></div><div class="tabs">${tabs.map(([k,n])=>`<button class="${invTab===k?'primary':''}" onclick="invTab='${k}';openInventory()">${n}</button>`).join('')}<button onclick="openEquipmentManager()">裝備管理</button></div>`;
- if(invTab==='all'||invTab==='potions'){let keys=Object.keys(potionDefs).filter(k=>(g.potionsBag?.[k]||0)>0);body+=`<h3>藥水</h3><div class="inv-grid">${keys.map(k=>{let d=potionDefs[k];return `<button class="item-card rarity-${d.rarity}" style="${rarityStyle(d.rarity)}" onclick="potionDetail('${k}')" oncontextmenu="event.preventDefault();potionDetail('${k}')"><span class="item-icon">${d.icon}</span><b>${d.name}</b><small>×${g.potionsBag[k]}</small></button>`}).join('')||'<p class="muted">沒有藥水。</p>'}</div>`}
- if(invTab==='all'||invTab==='equipment'){body+=`<h3>裝備</h3><div class="inv-grid">${arr.map((it,i)=>`<button class="item-card rarity-${it.rarity||'common'}" style="${rarityStyle(it.rarity)}" onclick="itemDetail(${i})" oncontextmenu="event.preventDefault();itemDetail(${i})"><span class="item-icon">${it.icon||'⚔️'}</span><b>${it.name}</b><small>${slotNames[it.slot]||it.slot}</small></button>`).join('')||'<p class="muted">尚無裝備。</p>'}</div>`}
- if(invTab==='materials'||invTab==='other')body+='<p class="muted">目前尚未取得此分類物品。</p>';
- body+=`<p class="tip">短按查看詳情；手機可長按物品查看詳情。背包容量目前不設上限。</p>`;showModal('冒險者背包',body)}
-function itemDetail(i){let it=g.inventory[i];if(!it)return;let r=rarity[it.rarity||'common'];let stats=Object.entries({ATK:it.atk,DEF:it.def,HP:it.hp,MP:it.mp,CRIT:it.crit}).filter(x=>x[1]);showModal(it.name,`<div class="detail-icon">${it.icon||'⚔️'}</div><p style="color:${r.color};font-weight:800">${r.label} · ${slotNames[it.slot]}</p><p>${it.desc||'冒險中取得的裝備。'}</p>${stats.map(([k,v])=>`<div class="statline"><span>${k}</span><b>${v>0?'+':''}${v}</b></div>`).join('')}<div class="row" style="margin-top:12px"><button onclick="openInventory()">返回</button><button class="primary" onclick="equipItem(${i})">比較／裝備</button></div>`)}
-function totalsWith(equip){let c=classes.find(x=>x.id===g.cls),t={HP:g.maxHp,MP:g.maxMp,ATK:g.atk,DEF:g.def,CRIT:g.crit};Object.values(equip||{}).forEach(it=>{if(!it)return;t.HP+=it.hp||0;t.MP+=it.mp||0;t.ATK+=it.atk||0;t.DEF+=it.def||0;t.CRIT+=it.crit||0});return t}
-function openEquipmentManager(){if(!g)return;let current=g.equipment||{};let total=totalsWith(current);let body=`<h3>角色整體數值</h3><div class="inv-grid">${Object.entries(total).map(([k,v])=>`<div class="stat"><small>${k}</small><b>${k==='CRIT'?v+'%':v}</b></div>`).join('')}</div><h3 style="margin-top:14px">裝備欄位</h3>`;
- Object.keys(slotNames).forEach(k=>{let it=current[k];body+=`<div class="statline"><span>${slotNames[k]}</span><button class="smallbtn" onclick="selectEquipSlot('${k}')">${it?it.icon+' '+it.name:'空缺'} · 選擇</button></div>`});body+='<p class="tip">選擇欄位後，會列出背包中可替換的裝備；選取後可預覽完整屬性差距。</p>';showModal('裝備管理',body)}
-let selectedSlot='weapon';function selectEquipSlot(slot){selectedSlot=slot;let current=g.equipment?.[slot];let list=(g.inventory||[]).map((it,i)=>({it,i})).filter(x=>x.it.slot===slot);let body=`<p>目前：${current?current.name:'未裝備'}</p><div class="inv-grid">${list.map(({it,i})=>`<button class="item-card rarity-${it.rarity||'common'}" style="${rarityStyle(it.rarity)}" onclick="previewEquip(${i})"><span class="item-icon">${it.icon||'⚔️'}</span><b>${it.name}</b><small>${slotNames[slot]}</small></button>`).join('')||'<p>沒有可替換裝備。</p>'}</div><button onclick="openEquipmentManager()">返回裝備欄</button>`;showModal('選擇'+slotNames[slot],body)}
-function previewEquip(i){let it=g.inventory[i],old=g.equipment?.[it.slot],before=totalsWith(g.equipment);let next={...(g.equipment||{}),[it.slot]:it},after=totalsWith(next);let keys=['HP','MP','ATK','DEF','CRIT'];let rows=keys.map(k=>{let d=after[k]-before[k];return `<div class="statline"><span>${k}</span><b class="${d>0?'delta-up':d<0?'delta-down':''}">${before[k]} → ${after[k]} (${d>0?'+':''}${d}${k==='CRIT'?'%':''})</b></div>`}).join('');showModal('裝備比較',`<div class="compare"><div><b>目前裝備</b><p>${old?old.name:'空缺'}</p></div><div><b>候選裝備</b><p style="color:${rarity[it.rarity||'common'].color}">${it.name}</p></div></div><h3>穿戴後整體數值預覽</h3>${rows}<p class="tip">確認後才會替換；原裝備會自動放回背包。</p><div class="row"><button onclick="selectEquipSlot('${it.slot}')">返回</button><button class="primary" onclick="equipItem(${i})">確認更換</button></div>`)}
-function equipItem(i){let it=g.inventory[i];if(!it)return;g.equipment=g.equipment||{};let before=totalsWith(g.equipment),old=g.equipment[it.slot];if(old)g.inventory.push(old);g.equipment[it.slot]=it;g.inventory.splice(i,1);let after=totalsWith(g.equipment);g.maxHp=Math.max(1,g.maxHp+(after.HP-before.HP));g.hp=Math.min(g.maxHp,g.hp+(after.HP-before.HP));g.maxMp=Math.max(0,g.maxMp+(after.MP-before.MP));g.mp=Math.min(g.maxMp,g.mp+(after.MP-before.MP));g.weapon=g.equipment.weapon||null;g.armor=g.equipment.armor||null;log('已裝備 '+it.name+'。');render();save();openEquipmentManager()}
-function openTalent(){let cm=classMeta(g.cls),tree=cm.tree||{};let coreText={knight:'守護值：成功防禦時累積守護值，達 3 層後下一次受到攻擊額外減傷。',mage:'元素共鳴：施放技能累積共鳴，達 3 層後下一個技能傷害提高 20%。',assassin:'死亡印記：普通攻擊累積印記，達 3 層後下一次技能傷害提高 25%。',ranger:'狩獵值：命中累積狩獵值，達 3 層後下一次普通攻擊追加 40% 傷害。',cleric:'恩典值：使用技能累積恩典，達 3 層後下一次治療效果提高 30%。',berserker:'血怒值：造成或承受傷害累積血怒，達 3 層後下一次攻擊提高 20% 傷害。'};let nodes=[['vitality','體魄強化','每級最大 HP +12',1],['power','力量強化','每級 ATK +2',1],['guard','堅韌強化','每級 DEF +2',1],['mind','魔力擴充','每級最大 MP +10',1],['core','職業核心共鳴',coreText[g.cls],3]];let body=`<p>目前永久能力點數：<b class="gold">${cm.points}</b> · 已投入 ${cm.spent}</p><p class="tip">每個職業獨立累積；可自由配置並重置。核心能力在本版本提供基礎戰鬥效果，後續仍可擴充分支。</p>`+nodes.map(([k,n,d,c])=>`<div class="tree-node"><div class="row"><b>${n}</b><span class="pill">${tree[k]||0} 級</span></div><p class="tip">${d} · 消耗 ${c} 點</p><button class="smallbtn" onclick="buyTalent('${k}',${c})" ${cm.points<c?'disabled':''}>升級</button></div>`).join('')+`<div class="row"><button onclick="resetTalents()">重置本職業天賦</button><button onclick="closeModal()">完成</button></div>`;showModal(classes.find(x=>x.id===g.cls).name+'・永久天賦',body)}
-function buyTalent(k,c){let cm=classMeta(g.cls);if(cm.points<c)return;cm.points-=c;cm.spent+=c;cm.tree[k]=(cm.tree[k]||0)+1;saveMeta();openTalent()}
-function resetTalents(){let cm=classMeta(g.cls);cm.points+=cm.spent;cm.spent=0;cm.tree={};saveMeta();openTalent()}
-function openAchievements(){let body='<p class="tip">成就進度與獎勵永久保留在此瀏覽器。每項獎勵只能領取一次，進度會持續累積。</p>';body+=achievementDefs.map(a=>{let p=achProgress(a),done=!!meta.achievements[a.id],claimed=done&&meta.achievements[a.id].claimed;return `<div class="tree-node"><div class="row"><b>${a.name}</b><span class="pill">${done?'已完成':Math.min(p,a.goal)+' / '+a.goal}</span></div><p class="tip">${a.desc}</p><p class="tip">獎勵：${a.reward}</p>${done?(claimed?'<span class="pill">已領取</span>':`<button class="smallbtn primary" onclick="claimAchievement('${a.id}')">領取獎勵</button>`):''}</div>`}).join('');showModal('帳號成就紀錄（本機）',body)}
-function claimAchievement(id){let a=achievementDefs.find(x=>x.id===id),v=meta.achievements[id];if(!a||!v||v.claimed)return;v.claimed=true;if(a.points)classMeta(g?g.cls:selected).points+=a.points;saveMeta();openAchievements()}
-function openSaveTools(){showModal('存檔管理',`<p>目前使用本機存檔，不需要登入帳號。匯出可備份或轉移到其他裝置。</p><div class="actions"><button class="primary" onclick="exportSave()">⬇ 匯出存檔 JSON</button><button onclick="document.getElementById('importFile').click()">⬆ 匯入存檔 JSON</button></div><input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importSaveFile(event)"><p class="tip">匯入會覆蓋目前裝置的冒險與永久進度，請先匯出備份。</p>`)}
-function exportSave(){let data={app:'Abyss Expedition',version:'2.2',run:g,meta};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Abyss_Expedition_Save_v2.3.json';a.click();URL.revokeObjectURL(a.href)}
-function importSaveFile(ev){let f=ev.target.files?.[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.app!=='Abyss Expedition'||!d.meta||!['2.0','2.1','2.2','2.3'].includes(String(d.version)))throw new Error('格式不符');if(!confirm('匯入將覆蓋目前裝置的存檔，確定繼續？'))return;meta=d.meta;saveMeta();if(d.run){g=d.run;localStorage.setItem(SAVE_KEY,JSON.stringify(g));$('start').classList.add('hidden');$('game').classList.remove('hidden');render();makeRoomMap();if(g.enemy){$('explore').classList.add('hidden');$('battle').classList.remove('hidden');renderActions();renderEnemy()}}else localStorage.removeItem(SAVE_KEY);closeModal();alert('存檔匯入成功。')}catch(e){alert('匯入失敗：檔案格式錯誤或版本不相容。')}};rd.readAsText(f);ev.target.value=''}
-function merchantChance(){return Math.min(.18,.06+g.floor*.01)}
-const oldOpenTown=openTown;
-openTown=function(){let goods=Object.entries(potionDefs).map(([id,d])=>`<div class="statline"><span>${d.icon} ${d.name}（${d.price} G）</span><button class="smallbtn" onclick="buyPotionType('${id}')">購買</button></div>`).join('');showModal('冒險者營地',`<p>藥水補給。不同藥水有不同效果與稀有度。</p>${goods}<hr style="border-color:var(--line)"><p>修整：恢復 30% 最大 HP，價格 20 金幣。</p><button onclick="rest()">休息恢復（20G）</button>`)};
-function buyPotionType(id){let d=potionDefs[id];if(g.gold<d.price){log('金幣不足。');return}g.gold-=d.price;addPotion(id);log('購買 '+d.name+'。');render();save();openTown()}
-const oldVisitRoom=visitRoom;
-visitRoom=function(i){if(g.enemy||i!==g.room)return;if(i===5){startEnemy(true);return}let roll=Math.random();if(roll<.52){startEnemy(false);return}else if(roll<.70){let gold=12+g.floor*5;g.gold+=gold;log('你找到寶箱，獲得 '+gold+' 金幣。');if(Math.random()<.55){let it={...equipmentPool[Math.floor(Math.random()*equipmentPool.length)]};g.inventory.push(it);log('寶箱中發現裝備：'+it.name+'。')}}else if(roll<.86){let ids=['hpSmall','mpSmall','antidote','strength','guard','regen'];let id=ids[Math.floor(Math.random()*ids.length)];addPotion(id,1);log('探索發現 '+potionDefs[id].name+'。')}else if(Math.random()<merchantChance()){openTown();return}else{log('你仔細搜索房間，沒有發現額外物資。')}g.room++;render();makeRoomMap();save()};
-const oldWinBattle=winBattle;
-winBattle=function(){let e=g.enemy;g.cooldowns=[0,0,0];log('擊敗 '+e.name+'！獲得 '+e.gold+' 金幣與 '+e.exp+' 經驗值。');g.gold+=e.gold;gainExp(e.exp);g.won++;let cm=classMeta(g.cls);cm.totals.kills++;meta.totals.kills=(meta.totals.kills||0)+1;if(e.boss){cm.bosses++;meta.totals.bosses=(meta.totals.bosses||0)+1;cm.bestFloor=Math.max(cm.bestFloor,g.floor+1);meta.totals.bestFloor=Math.max(meta.totals.bestFloor||0,g.floor+1);cm.points+=Math.max(1,g.floor);g.runBosses=(g.runBosses||0)+1;log('Boss 擊敗紀錄已保存，獲得 '+Math.max(1,g.floor)+' 點職業永久能力點。');checkAchievements();log('Boss 倒下了！你打開了通往下一層的入口。');g.floor++;g.room=0;g.rooms=6;g.hp=Math.min(g.maxHp,g.hp+Math.floor(g.maxHp*.25));addPotion('hpSmall',1);setTimeout(()=>showReward(),250)}else{g.room++;if(Math.random()<.24){let item={...equipmentPool[Math.floor(Math.random()*equipmentPool.length)]};g.inventory.push(item);log('怪物掉落裝備：'+item.name+'。')}if(Math.random()<.12){let ids=['hpSmall','mpSmall','antidote','strength','guard','regen'];let id=ids[Math.floor(Math.random()*ids.length)];addPotion(id);log('怪物掉落 '+potionDefs[id].name+'。')}}g.enemy=null;$('battle').classList.add('hidden');$('explore').classList.remove('hidden');$('roomDesc').textContent=e.boss?'你擊敗了樓層守衛，前方出現更深的階梯。':'戰鬥結束。你可以繼續探索。';saveMeta();render();makeRoomMap();save()};
-function usePotionBattle(){if(!g)return;invTab='potions';openInventory()}
-function usePotionOutside(){invTab='potions';openInventory()}
-const oldEnemyTurn=enemyTurn;
-enemyTurn=function(){let prev=g.turn;oldEnemyTurn();if(g&&g.enemy){(g.buffs||[]).forEach(b=>{if(b.kind==='regen'){let h=Math.floor(g.maxHp*b.value);g.hp=Math.min(g.maxHp,g.hp+h);log('再生效果恢復 '+h+' HP。')}b.duration--});g.buffs=(g.buffs||[]).filter(b=>b.duration>0);if(g.tolerance){['hp','mp'].forEach(k=>{let last=k==='hp'?'lastHp':'lastMp';if(g.turn-(g.tolerance[last]??-99)>1)g.tolerance[k]=0});Object.keys(g.tolerance.buff||{}).forEach(k=>{if(g.turn-(g.tolerance.lastBuff[k]??-99)>1)g.tolerance.buff[k]=0})}save()}};
-function renderActions(){let c=classes.find(x=>x.id===g.cls);let basic=`<button onclick="attack()">⚔ 普通攻擊<small>不消耗 MP</small></button>`;let skill=c.skills.map((s,i)=>{let cd=(g.cooldowns||[0,0,0])[i]||0,disabled=g.mp<s[2]||cd>0;return `<button ${disabled?'disabled':''} onclick="skill(${i})">✨ ${s[0]}<small>${s[1]} · MP ${s[2]} · ${cd>0?'冷卻 '+cd+' 回合':'可使用'}</small></button>`}).join('');$('combatActions').innerHTML=basic+skill}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(g));saveMeta()}catch(e){}}
-function load(){try{let s=localStorage.getItem(SAVE_KEY);if(s){g=JSON.parse(s);let c=classes.find(x=>x.id===g.cls);if(!c)throw new Error('invalid save');g.inventory=g.inventory||[];g.potionsBag=g.potionsBag||{hpSmall:g.potions||0};g.equipment=g.equipment||{};g.tolerance=g.tolerance||{hp:0,mp:0,buff:{},lastHp:-99,lastMp:-99,lastBuff:{}};g.buffs=g.buffs||[];g.cooldowns=g.cooldowns||[0,0,0];$('start').classList.add('hidden');$('game').classList.remove('hidden');render();makeRoomMap();if(g.enemy){$('explore').classList.add('hidden');$('battle').classList.remove('hidden');renderActions();renderEnemy()}log('已讀取上次的遠征進度。')}}catch(e){console.warn('Save load failed',e)}}
-function attachLongPress(){let timer=null;document.addEventListener('touchstart',e=>{let card=e.target.closest('.item-card');if(!card)return;timer=setTimeout(()=>{card.dispatchEvent(new Event('contextmenu',{bubbles:true,cancelable:true}));},450)},{passive:true});['touchend','touchmove','touchcancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(timer),{passive:true}))}
-
-/* v2.0 balancing and reminder corrections */
-function activeBuff(kind){return (g.buffs||[]).filter(b=>b.kind===kind).reduce((n,b)=>n+b.value,0)}
-const baseDamageEnemy=damageEnemy;
-damageEnemy=function(amount,ignore=0){let gear=Object.values(g.equipment||{}).filter(Boolean);let gearAtk=gear.reduce((n,it)=>n+(it.atk||0),0)-(g.weapon?.atk||0);let boosted=(amount+gearAtk)*(1+activeBuff('buffAtk')/100);let extraCrit=activeBuff('buffCrit')+gear.reduce((n,it)=>n+(it.crit||0),0);let oldCrit=g.crit;g.crit=Math.min(100,g.crit+extraCrit);baseDamageEnemy(boosted,ignore);g.crit=oldCrit};
-const baseTakeDamage=takeDamage;
-takeDamage=function(raw){let reduced=raw*(1-activeBuff('resist')/100);let oldDef=g.def;let gear=Object.entries(g.equipment||{}).filter(([k,v])=>v&&k!=='armor').reduce((n,[k,v])=>n+(v.def||0),0);g.def+=activeBuff('buffDef')+gear;let result=baseTakeDamage(reduced);g.def=oldDef;return result};
-const basePotionUse=usePotion;
-usePotion=function(id){if(!g)return;if(!g.runPotionNotice){g.pendingPotion=id;g.runPotionNotice=true;showPotionNotice(id);save();return}basePotionUse(id)};
-showPotionNotice=function(id){showModal('藥水使用與耐受提醒',`<p>藥水不消耗主要行動，每回合使用數量不限。</p><ul><li>HP 與 MP 藥水分開計算耐受。</li><li>同類增益藥水可疊加，但連續使用會降低新增效果。</li><li>停止使用同類藥水一個完整回合後，耐受恢復。</li><li>耐受最低保留 25% 效果。</li></ul><p class="tip">本次冒險只提醒一次，可隨時從背包查看藥水詳情。</p><div class="row"><button onclick="closeModal()">稍後再用</button><button class="primary" onclick="let p=g.pendingPotion;g.pendingPotion=null;closeModal();basePotionUse(p);openInventory()">了解並使用</button></div>`)};
-const previousGameOver=gameOver;
-gameOver=function(){let cm=classMeta(g.cls);cm.bestFloor=Math.max(cm.bestFloor,g.floor);meta.totals.bestFloor=Math.max(meta.totals.bestFloor||0,g.floor);checkAchievements();saveMeta();localStorage.removeItem(SAVE_KEY);showModal('遠征失敗',`<p>你的生命值歸零，這次遠征結束。</p><p>本次擊敗 ${g.won} 隻怪物，抵達第 ${g.floor} 層。</p><p class="tip">永久天賦、成就與已解鎖獎勵不會消失。</p><button class="primary" onclick="newRun()">重新開始</button>`)};
-const previousRender=render;
-render=function(){if(!g)return;previousRender();let t=totalsWith(g.equipment||{});$('atk').textContent=t.ATK;$('def').textContent=t.DEF;$('crit').textContent=t.CRIT+'%';$('potions').textContent=Object.values(g.potionsBag||{}).reduce((a,b)=>a+b,0)};
-
-
-/* v2.1: core resource loop, equipment stat consistency, restart safety */
-const coreNames={knight:'守護值',mage:'元素共鳴',assassin:'死亡印記',ranger:'狩獵值',cleric:'恩典值',berserker:'血怒值'};
-function coreInit(){if(!g)return;g.core=g.core||{charge:0};g.core.charge=Math.max(0,Math.min(3,g.core.charge||0))}
-function coreGain(n=1){coreInit();if(!g)return;g.core.charge=Math.min(3,g.core.charge+n);}
-function coreConsume(){coreInit();if(!g||g.core.charge<3)return false;g.core.charge=0;return true}
-const v21BaseDamageEnemy=damageEnemy;
-damageEnemy=function(amount,ignore=0){
- if(!g)return v21BaseDamageEnemy(amount,ignore);
- coreInit();let mult=1;
- let powered=g.core.charge>=3&&['mage','assassin','ranger','berserker'].includes(g.cls);if(powered)mult=1.2;
- if(g.cls==='berserker'&&g.hp<=g.maxHp*.35)mult*=1.15;
- let before=g.enemy?.hp;v21BaseDamageEnemy(amount*mult,ignore);
- if(powered)coreConsume();
- if(g.enemy&&g.enemy.hp<before){if(['mage','assassin','ranger','berserker'].includes(g.cls))coreGain(1);}
- if(powered)log(coreNames[g.cls]+'觸發，強化本次攻擊！');
-};
-const v21BaseDefend=defend;
-defend=function(){if(!g||!g.enemy)return;coreInit();if(g.cls==='knight'){coreGain(1);if(g.core.charge>=3){g.tempDef=(g.tempDef||0)+8;coreConsume();log('守護值滿載：本回合額外獲得 8 點防禦。')}}v21BaseDefend()};
-const v21BaseSkill=skill;
-skill=function(i){if(!g||!g.enemy)return;coreInit();let beforeHp=g.hp;v21BaseSkill(i);if(!g)return;if(g.cls==='mage'&&g.mp<g.maxMp){coreGain(1)}if(g.cls==='cleric'&&g.hp>beforeHp){coreGain(1)}if(g.cls==='assassin'&&i===0)coreGain(1);if(g.cls==='ranger'&&i===0)coreGain(1);save()};
-const v21BaseAttack=attack;
-attack=function(){if(!g||!g.enemy)return;coreInit();let ready=g.core.charge>=3&&g.cls==='ranger';v21BaseAttack();if(!g)return;if(g.cls==='ranger'&&!ready)coreGain(1);if(g.cls==='berserker')coreGain(1);if(ready){g.core.charge=0;log('狩獵值滿載：追加攻勢已強化。')}save()};
-const v21BaseTakeDamage=takeDamage;
-takeDamage=function(raw){if(!g)return v21BaseTakeDamage(raw);coreInit();let amount=raw;if(g.cls==='berserker')coreGain(1);if(g.cls==='knight'&&g.core.charge>=3){amount*=.8;coreConsume();log('守護值消耗：抵銷部分傷害。')}return v21BaseTakeDamage(amount)};
-const v21BaseRender=render;
-render=function(){if(!g)return;coreInit();v21BaseRender();let c=document.getElementById('coreStatus');if(!c){c=document.createElement('div');c.id='coreStatus';c.className='tag';let anchor=document.querySelector('#game>.panel:first-child .row:last-of-type');if(anchor)anchor.appendChild(c)}if(c)c.textContent=(coreNames[g.cls]||'核心')+' '+(g.core?.charge||0)+'/3';};
-const v21BaseStart=startGame;
-startGame=function(){v21BaseStart();if(g){coreInit();save()}};
-const v21BaseLoad=load;
-load=function(){v21BaseLoad();if(g){coreInit();render();save()}};
-
-if(g){coreInit();render();}
-injectV11UI();attachLongPress();
-
-</script>
-
-<style>
-
-/* v2.3 responsive portrait + landscape layouts */
-@media (max-width:759px) and (orientation:landscape){
- html,body{height:100%;overflow:hidden}
- .wrap{height:100dvh;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
- .brand{margin-bottom:2px;align-items:center}
- .brand h1{font-size:16px}.sub{font-size:9px}
- #game>.panel:first-child{padding:5px 8px;margin:2px 0}
- #game>.panel:first-child .stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:4px!important}
- #game>.panel:first-child .stat{padding:3px}
- #game>.panel:first-child .stat b{font-size:12px}
- #game>.panel:first-child .row{gap:5px}
- .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(180px,.75fr);gap:7px}
- .layout>div:first-child{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(150px,.75fr);grid-template-rows:minmax(0,1fr);gap:6px}
- .layout #explore,.layout #battle{grid-column:1;grid-row:1;overflow:auto;margin:2px 0;padding:7px}
- .layout>div:first-child>.panel:last-child{grid-column:2;grid-row:1;min-height:0;display:flex;flex-direction:column;margin:2px 0;padding:7px}
- .log{height:auto;min-height:0;flex:1;font-size:10px;padding:5px}
- .layout>div:last-child{display:none}
- .enemy{padding:7px}.enemy .face{font-size:28px}
- .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
- .actions button{min-height:36px;padding:4px 6px;font-size:11px}
- .actions small{font-size:9px}
- .room{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .room button{min-height:40px;padding:3px;font-size:10px}
- .mobile-tools{margin-top:3px;gap:4px}
- .mobile-tools button{padding:4px 6px;font-size:10px}
- .panel{padding:7px;margin:3px 0}
- .title{font-size:15px;margin-bottom:5px}
- .modal{padding:6px}.modal .panel{max-height:94dvh}
-}
-@media (max-width:759px) and (orientation:portrait){
- .layout>div:last-child{display:none}
-}
-
+:root{--bg:#0b0a10;--bg2:#15121b;--panel:#1b1721;--panel2:#241e2b;--line:#403444;--gold:#d9b36b;--gold2:#f0d69a;--text:#eee8e0;--muted:#a99eaa;--red:#d96b72;--green:#78b991;--blue:#79a9d8;--purple:#ad86c9;--shadow:0 16px 44px #0008;--radius:16px}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,-apple-system,"Noto Sans TC",sans-serif;background:radial-gradient(ellipse at 50% -10%,#382b3c 0,#17131c 35%,#0b0a10 75%);}
+button,input,select{font:inherit}button{cursor:pointer;color:var(--text);background:linear-gradient(180deg,#38303d,#29222f);border:1px solid #59495d;border-radius:11px;padding:10px 13px;transition:.16s}button:hover:not(:disabled){border-color:var(--gold);filter:brightness(1.12);transform:translateY(-1px)}button:disabled{opacity:.38;cursor:not-allowed}.primary{background:linear-gradient(180deg,#987342,#674b2b);border-color:#c5a36c;color:#fff7e8}.danger{background:linear-gradient(180deg,#713c47,#4b2932);border-color:#99535f}.good{background:linear-gradient(180deg,#37634b,#244332);border-color:#59886a}.ghost{background:#211c27}.small{padding:7px 10px;font-size:12px}.wide{width:100%}
+.app{max-width:1240px;margin:auto;padding:18px 20px 34px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 2px 18px;border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:13px}.sigil{width:44px;height:44px;display:grid;place-items:center;border:1px solid #94764d;border-radius:13px;color:var(--gold2);font-size:22px;background:linear-gradient(145deg,#4a3940,#201923);box-shadow:inset 0 0 18px #d9b36b18}.brand h1{font-family:Georgia,"Noto Serif TC",serif;font-size:23px;letter-spacing:3px;margin:0;color:var(--gold2)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}.topstats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pill{padding:7px 10px;border:1px solid var(--line);background:#17131c;border-radius:999px;color:var(--muted);font-size:12px}.pill b{color:var(--gold2);margin-left:4px}.nav{display:flex;gap:7px;flex-wrap:wrap;padding:13px 0}.nav button{background:transparent;border-color:transparent;color:var(--muted);padding:8px 13px}.nav button.active{background:#2c2430;border-color:#695342;color:var(--gold2)}
+.screen{min-height:60vh}.hero{position:relative;overflow:hidden;border:1px solid #69523e;border-radius:22px;padding:clamp(22px,4vw,42px);background:linear-gradient(105deg,#211922ed,#211a26dc 55%,#19131bdc),radial-gradient(circle at 90% 10%,#a8754333,transparent 45%);box-shadow:var(--shadow)}.hero:after{content:"✦";position:absolute;right:5%;top:4%;font-size:clamp(100px,18vw,220px);color:#d9b36b0b;pointer-events:none}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase}.hero h2{font-family:Georgia,"Noto Serif TC",serif;font-size:clamp(27px,4vw,42px);letter-spacing:2px;margin:12px 0}.hero p{color:#c5b9c5;max-width:650px;line-height:1.8}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:26px 0 13px}.section-head h2,.section-head h3{margin:0;font-family:Georgia,"Noto Serif TC",serif;letter-spacing:1px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.panel{background:linear-gradient(145deg,#211b27f2,#17131cf5);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:0 9px 24px #0003}.panel h3{margin:0 0 10px;font-size:16px}.muted{color:var(--muted)}.gold{color:var(--gold2)}.tiny{font-size:11px}.grid{display:grid;gap:12px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.class-card,.dungeon-card,.choice-card{position:relative;text-align:left;min-height:150px;padding:16px;background:linear-gradient(145deg,#2b2330,#1b1721);border:1px solid #51404f;border-radius:15px}.class-card.selected,.choice-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px #d9b36b33,inset 0 0 22px #d9b36b0c}.class-card.locked,.dungeon-card.locked{filter:saturate(.35);opacity:.62}.card-icon{font-size:29px;margin-bottom:8px}.class-card h3,.dungeon-card h3{margin:0 0 6px;font-size:17px;color:var(--gold2)}.class-card p,.dungeon-card p,.choice-card p{font-size:12px;line-height:1.6;color:#b8acba;margin:5px 0}.card-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.tag{font-size:10px;color:#cbb9a0;border:1px solid #675444;border-radius:30px;padding:4px 8px}.tag.blue{border-color:#48617a;color:#9fc7ec}.tag.red{border-color:#78434c;color:#e59aa0}.tag.green{border-color:#416b52;color:#9dd1aa}.statline{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.statline b{color:var(--text)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:10px}.divider{height:1px;background:#ffffff14;margin:13px 0}.progress{height:7px;background:#0d0b11;border-radius:99px;overflow:hidden;border:1px solid #ffffff10}.progress i{display:block;height:100%;background:linear-gradient(90deg,#a87b45,#e6c37b);border-radius:99px}.progress.hp i{background:linear-gradient(90deg,#913c49,#e1787b)}.progress.mp i{background:linear-gradient(90deg,#426b9a,#8fc5ee)}.progress.xp i{background:linear-gradient(90deg,#7661a4,#c2a0e7)}
+/* run layout */
+.run-head{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:12px}.run-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.run-stat{padding:10px;background:#100e15;border:1px solid #342b38;border-radius:12px}.run-stat small{display:block;color:var(--muted);font-size:10px}.run-stat b{display:block;font-size:17px;margin:3px 0}.run-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:13px}.enemy-art{font-size:64px;text-align:center;padding:12px 0 5px;filter:drop-shadow(0 8px 8px #0008)}.intent{padding:9px 11px;border-radius:10px;background:#39242b;border:1px solid #70414a;color:#f0b0ad;font-size:12px}.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.action-grid button{text-align:left;min-height:68px}.action-grid button small{display:block;color:#b8aeba;font-size:10px;margin-top:4px}.map-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.node{min-height:112px;text-align:left;background:#201a25;border:1px solid #4b3d4c;border-radius:13px;padding:12px}.node .node-icon{font-size:23px}.node strong{display:block;margin:6px 0 3px;color:var(--gold2)}.node small{font-size:10px;color:var(--muted);line-height:1.4}.node.boss{border-color:#89515b;background:#2b1c25}.node.elite{border-color:#8a6544}.node.free{border-color:#4f7a61}.node:disabled{opacity:.5}
+.log{max-height:220px;overflow:auto;font-size:12px;line-height:1.7;color:#c5b9c5}.log p{margin:0;padding:4px 0;border-bottom:1px solid #ffffff0a}.log p:first-child{color:var(--gold2)}.skill-chip{display:inline-block;padding:5px 8px;border:1px solid #51435a;border-radius:8px;margin:3px;font-size:11px;background:#221b29}.inventory-item,.achievement,.talent-node{padding:12px;border:1px solid #443747;border-radius:12px;background:#1a151f}.inventory-item h4,.achievement h4{margin:0 0 5px;font-size:14px}.rarity-common{color:#d7d3d2}.rarity-rare{color:#7eb8ed}.rarity-epic{color:#c394e8}.rarity-legendary{color:#e8c16c}.rarity-mythic{color:#ed8189}.achievement.done{border-color:#6d885e;background:#1d261f}.achievement.hidden-ach{opacity:.65}.talent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.talent-node{min-height:120px;text-align:left}.talent-node.owned{border-color:#8b7047;background:#2b241b}.talent-node.available{border-color:#66856a}.talent-node.locked{opacity:.55}.talent-node strong{display:block;color:var(--gold2);margin:6px 0}.talent-node small{color:var(--muted);line-height:1.5}.filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.filterbar button.active{border-color:var(--gold);color:var(--gold2);background:#332a32}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#050408d9;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(5px)}.modal{width:min(640px,100%);max-height:min(88dvh,850px);overflow:auto;background:linear-gradient(145deg,#28202c,#17131c);border:1px solid #80664b;border-radius:18px;box-shadow:0 25px 80px #000b;padding:20px}.modal h2{font-family:Georgia,"Noto Serif TC",serif;color:var(--gold2);margin:0 0 10px}.modal p{color:#c6bac7;line-height:1.7}.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:17px}.choice-card{min-height:0;width:100%;margin:7px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:30;background:#332a32;border:1px solid #8d704c;padding:10px 16px;border-radius:99px;color:var(--gold2);box-shadow:var(--shadow);font-size:13px}.hidden{display:none!important}.footer{color:#726978;text-align:center;font-size:10px;padding:26px 0 8px}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.run-body{grid-template-columns:1fr}.run-stats{grid-template-columns:repeat(5,minmax(0,1fr))}.talent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.app{padding:10px 10px 24px}.topbar{align-items:flex-start;padding-bottom:12px}.brand h1{font-size:18px;letter-spacing:1px}.brand small{font-size:8px}.sigil{width:38px;height:38px}.topstats{gap:4px}.pill{font-size:10px;padding:6px 7px}.nav{overflow-x:auto;flex-wrap:nowrap;padding:9px 0}.nav button{white-space:nowrap;padding:7px 10px;font-size:12px}.grid.two,.grid.three{grid-template-columns:1fr}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.class-card,.dungeon-card{min-height:125px;padding:12px}.hero{padding:22px 18px}.hero h2{font-size:28px}.run-head{grid-template-columns:1fr}.run-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.run-stat{padding:8px}.run-stat b{font-size:15px}.map-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.node{min-height:102px;padding:9px}.action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.action-grid button{min-height:62px;padding:8px}.talent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}.section-head{margin:20px 0 11px}.modal{padding:16px}.modal-backdrop{padding:8px}}
+@media(max-width:360px){.run-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.map-choices{grid-template-columns:1fr}.talent-grid{grid-template-columns:1fr}}
 </style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="sigil">✦</div><div><h1>深淵遠征</h1><small>ABYSS EXPEDITION · ROGUELITE RPG · v4.0</small></div></div><div class="topstats"><span class="pill">深淵印記 <b id="topShards">0</b></span><span class="pill">天賦點 <b id="topPoints">0</b></span><span class="pill">遠征次數 <b id="topRuns">0</b></span></div></header>
+<nav class="nav" id="nav"><button data-view="home" class="active">遠征大廳</button><button data-view="talents">永久天賦</button><button data-view="achievements">成就圖鑑</button><button data-view="stash">裝備庫</button><button data-view="codex">冒險圖鑑</button><button data-view="settings">存檔管理</button></nav>
+<main id="screen" class="screen"></main><footer class="footer">深淵遠征 · 單機 Roguelite RPG · 存檔保存在目前裝置瀏覽器</footer>
+</div>
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
 <script>
-/* =========================================================
-   Abyss Expedition v2.3
-   更新摘要：
-   1. 手機直向／橫向自適應版面。
-   2. 六職業差異化 MP 自然恢復。
-   3. 戰鬥增益僅保留於當前單場怪物戰鬥。
-   4. 高階藥水降低耐受懲罰，新增高階藥水。
-   5. 職業永久熟練度提供有限的冒險成長加速。
-   6. 天賦、商人刷新與 Boss 成長調整。
-   7. 戰鬥結束清除增益，永久資料仍保留。
-   ========================================================= */
-const v22MpRegen={knight:4,mage:11,assassin:6,ranger:7,cleric:10,berserker:4};
-const v22QualityFactor={common:1,rare:.85,epic:.70,legendary:.55,mythic:.40};
-function v22EnsureRun(){
- if(!g)return;
- g.buffs=Array.isArray(g.buffs)?g.buffs:[];
- g.tolerance=g.tolerance||{hp:0,mp:0,buff:{},lastHp:-99,lastMp:-99,lastBuff:{}};
- g.tolerance.buff=g.tolerance.buff||{};
- g.tolerance.lastBuff=g.tolerance.lastBuff||{};
- g.potionsBag=g.potionsBag||{};
- g.equipment=g.equipment||{};
- g.core=g.core||{charge:0};
-}
-function v22ClearCombatBuffs(reason){
- if(!g)return;
- const count=(g.buffs||[]).length;
- g.buffs=[];
- if(count)log('離開本場戰鬥，'+count+' 層戰鬥增益已清除。');
-}
-function v22PotionMultiplier(d,key){
- const tol=g.tolerance;
- let count=0,last=-99;
- if(key==='hp'||key==='mp'){
-  count=tol[key]||0;last=tol[key==='hp'?'lastHp':'lastMp']??-99;
- }else{
-  count=tol.buff[key]||0;last=tol.lastBuff[key]??-99;
- }
- if(g.turn-last>1)count=0;
- const base=Math.max(.25,Math.pow(.5,count));
- return Math.max(.25,1-(1-base)*(v22QualityFactor[d.rarity]||1));
-}
-function v22UsePotionCore(id){
- v22EnsureRun();
- const d=potionDefs[id];
- if(!d||!(g.potionsBag[id]>0)){log('背包中沒有這種藥水。');return}
- const buffKind=d.kind.startsWith('buff')||d.kind==='resist'||d.kind==='regen';
- if(buffKind&&!g.enemy){log('戰鬥增益藥水只能在怪物戰鬥中使用。');return}
- const key=d.kind;
- const pct=(d.kind==='hp'||d.kind==='mp'||buffKind)?v22PotionMultiplier(d,key):1;
- if(d.kind==='hp'||d.kind==='mp'){
-  const last=d.kind==='hp'?'lastHp':'lastMp';
-  if(g.turn-(g.tolerance[last]??-99)>1)g.tolerance[d.kind]=0;
-  g.tolerance[d.kind]=(g.tolerance[d.kind]||0)+1;g.tolerance[last]=g.turn;
- }else if(buffKind){
-  if(g.turn-(g.tolerance.lastBuff[key]??-99)>1)g.tolerance.buff[key]=0;
-  g.tolerance.buff[key]=(g.tolerance.buff[key]||0)+1;g.tolerance.lastBuff[key]=g.turn;
- }
- g.potionsBag[id]--;
- const val=d.percent?Math.floor((d.kind==='hp'?g.maxHp:g.maxMp)*d.value):d.value;
- if(d.kind==='hp'){
-  const h=Math.min(g.maxHp-g.hp,Math.floor(val*pct));g.hp+=h;
-  classMeta(g.cls).totals.heals+=h;meta.totals.heals=(meta.totals.heals||0)+h;
-  log(d.name+'恢復 '+h+' HP（本次效果 '+Math.round(pct*100)+'%）。');
- }else if(d.kind==='mp'){
-  const h=Math.min(g.maxMp-g.mp,Math.floor(val*pct));g.mp+=h;
-  log(d.name+'恢復 '+h+' MP（本次效果 '+Math.round(pct*100)+'%）。');
- }else if(d.kind==='cleanse'){
-  g.poison=0;g.poisoned=0;g.weak=false;log('負面狀態已解除。');
- }else{
-  const amount=d.kind==='regen'?d.value*pct:d.value*pct;
-  g.buffs.push({kind:d.kind,value:amount,duration:d.duration,name:d.name,rarity:d.rarity});
-  log(d.name+'生效，持續本場戰鬥 '+d.duration+' 回合；本次強度 '+Math.round(pct*100)+'%。');
- }
- if(!g.runPotionNotice){g.runPotionNotice=true;}
- render();save();checkAchievements();
-}
-usePotion=function(id){
- if(!g)return;
- const d=potionDefs[id];
- if(d&&(d.kind.startsWith('buff')||d.kind==='resist'||d.kind==='regen')&&!g.enemy){
-  log('戰鬥增益藥水只能在當前怪物戰鬥中使用。');return;
- }
- if(!g.runPotionNotice){
-  g.pendingPotion=id;g.runPotionNotice=true;save();
-  showModal('藥水使用與耐受提醒',
-   '<p>藥水不消耗主要行動。HP、MP 與不同增益類型各自計算耐受。</p><ul><li>連續使用效果遞減，停止使用一個完整回合後恢復。</li><li>高階藥水的耐受懲罰較低。</li><li>力量、防禦、暴擊、再生與抗性增益只在當前這場怪物戰鬥有效，怪物死亡或戰鬥結束立即清除，不會帶到下一隻怪物。</li></ul><div class="row"><button onclick="closeModal()">稍後</button><button class="primary" onclick="let p=g.pendingPotion;g.pendingPotion=null;closeModal();v22UsePotionCore(p);openInventory()">了解並使用</button></div>');
-  return;
- }
- v22UsePotionCore(id);
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STORE='abyssExpedition_v40_meta', RUNSTORE='abyssExpedition_v40_run';
+const classes={
+ knight:{name:'騎士',icon:'🛡️',role:'守護・反擊',desc:'以堅固防禦與反擊掌控戰場。擅長承受傷害，將敵人的攻勢轉化為反擊機會。',hp:145,mp:48,atk:13,def:9,crit:5,core:'守護值',skills:[['盾擊',8,'造成 150% 傷害，並降低敵人攻擊。','shield'],['守護姿態',12,'獲得護盾並提高防禦。','guard'],['裁決反擊',18,'造成 220% 傷害；若本回合受傷，額外增傷。','counter']]},
+ mage:{name:'魔導士',icon:'🔮',role:'元素・爆發',desc:'操縱元素共鳴造成高額魔法傷害，擅長控制與爆發，但身體較為脆弱。',hp:92,mp:105,atk:17,def:3,crit:8,core:'元素共鳴',skills:[['火焰彈',10,'造成 180% 傷害，附加燃燒。','burn'],['寒冰束縛',15,'造成 100% 傷害並降低敵人攻擊。','freeze'],['奧術崩解',28,'消耗大量魔力，造成 300% 傷害。','burst']]},
+ assassin:{name:'刺客',icon:'🗡️',role:'暴擊・印記',desc:'利用死亡印記與背刺尋找破綻，爆發極高，擅長迅速處決關鍵敵人。',hp:105,mp:62,atk:16,def:4,crit:17,core:'死亡印記',skills:[['影襲',9,'造成 170% 傷害，背刺時必定暴擊。','backstab'],['淬毒',12,'造成 90% 傷害並施加中毒。','poison'],['致命處決',22,'對低生命敵人造成額外傷害。','execute']]},
+ ranger:{name:'遊俠',icon:'🏹',role:'標記・連射',desc:'透過標記與連續攻擊穩定輸出，擁有優秀的單體壓制與持續作戰能力。',hp:115,mp:65,atk:14,def:5,crit:12,core:'狩獵值',skills:[['雙重射擊',9,'連續造成兩次 75% 傷害。','double'],['獵人標記',10,'標記敵人，後續攻擊造成額外傷害。','mark'],['穿心箭',20,'造成 230% 傷害，無視部分防禦。','pierce']]},
+ priest:{name:'牧師',icon:'✨',role:'治療・聖光',desc:'以治療、護盾與聖光懲戒維持隊伍續航。單人冒險時擁有優秀的持久戰能力。',hp:120,mp:100,atk:12,def:6,crit:5,core:'恩典值',skills:[['聖光術',12,'恢復生命並造成少量傷害。','heal'],['神聖懲戒',15,'造成 170% 聖光傷害。','holy'],['聖域庇護',22,'獲得護盾並持續恢復生命。','sanctuary']]},
+ berserker:{name:'狂戰士',icon:'🪓',role:'低血・狂怒',desc:'以生命換取破壞力，生命越危急，傷害越驚人。高風險、高報酬的近戰職業。',hp:155,mp:45,atk:18,def:3,crit:9,core:'血怒值',skills:[['裂地重擊',10,'造成 190% 傷害，自身損失少量生命。','slam'],['嗜血斬',14,'造成 140% 傷害並依傷害量治療。','lifesteal'],['戰爭化身',24,'進入狂怒狀態，大幅提高攻擊。','rage']]}
 };
-potionDefs.hpEpic={name:'精純生命精華',icon:'💗',kind:'hp',rarity:'epic',desc:'恢復最大 HP 的 45%。',value:.45,percent:true,price:175};
-potionDefs.mpEpic={name:'精純魔力精華',icon:'💎',kind:'mp',rarity:'epic',desc:'恢復最大 MP 的 50%。',value:.50,percent:true,price:185};
-potionDefs.strengthMythic={name:'狂戰士秘藥',icon:'🔥',kind:'buffAtk',rarity:'mythic',desc:'ATK 提高 25%，持續 3 回合；僅限當前戰鬥。',value:25,duration:3,price:360};
-potionDefs.guardLegendary={name:'不朽壁壘藥劑',icon:'🛡️',kind:'buffDef',rarity:'legendary',desc:'DEF 提高 18，持續 3 回合；僅限當前戰鬥。',value:18,duration:3,price:290};
-potionDefs.focusLegendary={name:'鷹眼精華',icon:'🎯',kind:'buffCrit',rarity:'legendary',desc:'暴擊率提高 12%，持續 3 回合；僅限當前戰鬥。',value:12,duration:3,price:310};
-potionDefs.wardLegendary={name:'龍鱗抗性藥劑',icon:'🔰',kind:'resist',rarity:'legendary',desc:'受到的元素與異常傷害降低 30%，持續 3 回合；僅限當前戰鬥。',value:30,duration:3,price:300};
-potionDetail=function(id){
- const d=potionDefs[id],r=rarity[d.rarity]||rarity.common;
- const isBuff=d.kind.startsWith('buff')||d.kind==='resist'||d.kind==='regen';
- const pct=v22QualityFactor[d.rarity]||1;
- showModal(d.name,`<div class="detail-icon">${d.icon}</div><p style="color:${r.color};font-weight:800">${r.label}</p><p>${d.desc}</p><hr style="border-color:var(--line)"><b>使用規則</b><ul><li>HP 與 MP 耐受分開計算；各類增益也獨立計算。</li><li>普通品質的連續效果遞減為 100%、50%、25%，最低 25%。</li><li>品質越高，耐受懲罰越低；此藥水的品質係數為 ${Math.round(pct*100)}%。</li><li>停止使用同類藥水一個完整回合後，耐受恢復。</li>${isBuff?'<li><b>增益僅在當前這場怪物戰鬥有效，戰鬥結束立即清除，不會保留到下一隻怪物。</b></li>':''}</ul><p class="tip">藥水不消耗主要行動。增益藥水只能在戰鬥中使用。</p><button class="primary" onclick="usePotion('${id}');openInventory()">使用（${g.potionsBag[id]||0}）</button>`);
-};
-const v22OldEnemyTurn=enemyTurn;
-enemyTurn=function(){
- if(!g||!g.enemy)return;
- const before=g.mp;
- v22OldEnemyTurn();
- if(!g)return;
- if(g.enemy){
-  const base=v22MpRegen[g.cls]??5;
-  const bonus=Math.floor(Math.max(0,g.level-1)*.15);
-  g.mp=Math.min(g.maxMp,before+base+bonus);
-  const m=$('mpText');if(m)m.textContent=g.mp+'/'+g.maxMp;
-  save();
- }
-};
-const v22OldWinBattle=winBattle;
-winBattle=function(){
- if(!g)return;
- v22ClearCombatBuffs('battle-end');
- const result=v22OldWinBattle();
- if(g){g.buffs=[];save()}
- return result;
-};
-const v22OldGainExp=gainExp;
-gainExp=function(n){
- if(!g)return;
- const cm=classMeta(g.cls);
- const mastery=Math.max(0,(cm.points||0)+(cm.bosses||0)*2);
- const bonus=Math.min(.35,mastery*.008);
- const beforeLevel=g.level;
- const adjusted=Math.floor(n*(1+bonus));
- if(bonus>0)log('職業熟練加成：經驗值 +' +Math.round(bonus*100)+'%。');
- const result=v22OldGainExp(adjusted);
- const gained=Math.max(0,g.level-beforeLevel);
- if(gained>0&&bonus>0){
-  const extraHp=Math.round(10*bonus*gained),extraAtk=Math.round(2*bonus*gained),extraDef=Math.round(1*bonus*gained);
-  g.maxHp+=extraHp;g.hp=Math.min(g.maxHp,g.hp+extraHp);g.atk+=extraAtk;g.def+=extraDef;
-  if(extraHp||extraAtk||extraDef)log('熟練成長額外提升：HP +'+extraHp+'、ATK +'+extraAtk+'、DEF +'+extraDef+'。');
- }
- return result;
-};
-merchantChance=function(){
- const mastery=g?((classMeta(g.cls).points||0)+(classMeta(g.cls).bosses||0)*2):0;
- return Math.min(.24,.07+(g?g.floor:1)*.012+Math.min(.04,mastery*.001));
-};
-const v22OldStartEnemy=startEnemy;
-startEnemy=function(boss=false){
- v22EnsureRun();g.buffs=[];g.core=g.core||{charge:0};
- return v22OldStartEnemy(boss);
-};
+const bonusSkills={knight:['聖盾衝鋒',16,'造成 180% 傷害並獲得護盾。','shield'],mage:['雷霆風暴',22,'造成 260% 元素傷害。','burst'],assassin:['幻影連斬',17,'造成 210% 傷害，若敵人被標記則額外增傷。','backstab'],ranger:['箭雨',20,'對敵人造成三段箭矢傷害。','double'],priest:['神聖新星',24,'造成聖光傷害並恢復生命。','heal'],berserker:['血怒狂斬',18,'造成 230% 傷害並恢復部分生命。','lifesteal']};
+const dungeons={crypt:{name:'遺忘墓穴',icon:'☠️',theme:'亡靈與詛咒',desc:'古老王朝的埋骨之地，亡靈在墓道深處徘徊。',unlock:'初始開放',enemy:['骷髏兵','墓穴蝙蝠','腐屍守衛','怨靈祭司'],boss:'墓穴君王',bossIcon:'👑',color:'red'},ruins:{name:'古代遺跡',icon:'🏛️',theme:'遠古機械與魔像',desc:'失落文明留下的巨大機關仍在運轉，守衛不允許入侵者靠近核心。',unlock:'擊敗 3 次 Boss',enemy:['遺跡守衛','符文魔像','機械蜂群','石像鬼'],boss:'遠古監察者',bossIcon:'🗿',color:'blue'},abyss:{name:'深淵魔域',icon:'🔥',theme:'惡魔與異界生物',desc:'現實的邊界在此崩解，深淵力量侵蝕所有踏入者。',unlock:'擊敗古代遺跡的 Boss 2 次',enemy:['深淵獵犬','墮落信徒','虛空觸手','惡魔戰士'],boss:'深淵領主',bossIcon:'👹',color:'purple'}};
+const talentNames={knight:[['鋼鐵意志','最大生命 +12','hp',12],['堅實盾牆','防禦 +2','def',2],['不屈壁壘','受到傷害 -5%','reduction',5],['反擊訓練','反擊技能傷害 +15%','counter',15],['精準反擊','暴擊率 +3%','crit',3],['守護本能','戰鬥開始獲得 8 點護盾','startShield',8],['騎士訓練','攻擊 +2','atk',2],['盾牌專精','護盾效果 +15%','shield',15],['鋼鐵意志 II','最大生命 +20','hp',20]],mage:[['魔力泉源','最大魔力 +12','mp',12],['奧術專精','技能傷害 +8%','skill',8],['奧術護盾','戰鬥開始獲得 8 點護盾','startShield',8],['元素專精','攻擊 +2','atk',2],['咒術精準','暴擊率 +3%','crit',3],['元素過載','燃燒傷害 +3','burn',3],['魔力擴張','最大魔力 +20','mp',20],['元素共鳴','技能傷害 +12%','skill',12],['奧術洪流','攻擊 +4','atk',4]],assassin:[['暗影體魄','最大生命 +10','hp',10],['致命技巧','暴擊率 +4%','crit',4],['迅捷步伐','攻擊 +2','atk',2],['印記深化','標記傷害 +15%','mark',15],['淬毒專精','中毒傷害 +3','poison',3],['死亡印記','對低血量敵人傷害 +10%','execute',10],['暗影步','防禦 +2','def',2],['致命本能','暴擊率 +5%','crit',5],['處決者','攻擊 +5','atk',5]],ranger:[['獵人耐力','最大生命 +12','hp',12],['鷹眼','暴擊率 +3%','crit',3],['狩獵準備','戰鬥開始獲得 5 點魔力','startMp',5],['強弓訓練','攻擊 +2','atk',2],['追蹤本能','精英與 Boss 傷害 +8%','boss',8],['連射訓練','雙重射擊傷害 +15%','double',15],['獵人直覺','暴擊率 +4%','crit',4],['穿透箭術','攻擊 +4','atk',4],['百步穿楊','精英與 Boss 傷害 +12%','boss',12]],priest:[['虔誠信念','最大生命 +12','hp',12],['聖光精通','攻擊 +2','atk',2],['神聖屏障','戰鬥開始獲得 10 點護盾','startShield',10],['恩典充盈','最大魔力 +12','mp',12],['治療祈禱','治療效果 +15%','heal',15],['熾天使祝福','戰鬥勝利恢復 5% 最大生命','victoryHeal',5],['聖潔體魄','最大生命 +18','hp',18],['神恩庇護','防禦 +3','def',3],['聖光洪流','技能傷害 +10%','skill',10]],berserker:[['狂戰體魄','最大生命 +15','hp',15],['嗜血本能','攻擊 +3','atk',3],['戰爭化身','戰鬥開始獲得 8 點護盾','startShield',8],['血怒擴張','低生命傷害加成 +10%','rage',10],['戰意沸騰','暴擊率 +3%','crit',3],['殘暴打擊','技能傷害 +8%','skill',8],['狂怒之軀','最大生命 +20','hp',20],['嗜血狂攻','攻擊 +4','atk',4],['戰場災厄','低生命傷害加成 +15%','rage',15]]};
+const talentTrees={};for(const id of Object.keys(classes)){talentTrees[id]=talentNames[id].map((x,i)=>({id:id+'_'+i,name:x[0],desc:x[1],stat:x[2],value:x[3],cost:i%3===0?1:i%3===1?2:3,requires:i%3===0?null:id+'_'+(i-1)}));}
+const achievements=[
+{id:'first_blood',name:'初次狩獵',cat:'戰鬥',desc:'擊敗第一名敵人。',target:1,stat:'kills',reward:{shards:8},icon:'⚔️'},
+{id:'ten_kills',name:'百戰磨礪',cat:'戰鬥',desc:'累計擊敗 10 名敵人。',target:10,stat:'kills',reward:{shards:18},icon:'🗡️'},
+{id:'fifty_kills',name:'屠魔者',cat:'戰鬥',desc:'累計擊敗 50 名敵人。',target:50,stat:'kills',reward:{points:1},icon:'💀'},
+{id:'first_boss',name:'弒王者',cat:'Boss',desc:'首次擊敗地城 Boss。',target:1,stat:'bossKills',reward:{shards:25,title:'弒王者'},icon:'👑'},
+{id:'boss_three',name:'獵王人',cat:'Boss',desc:'累計擊敗 3 名 Boss。',target:3,stat:'bossKills',reward:{points:1},icon:'🏆'},
+{id:'boss_ten',name:'深淵災厄',cat:'Boss',desc:'累計擊敗 10 名 Boss。',target:10,stat:'bossKills',reward:{shards:80,title:'深淵災厄'},icon:'🔥'},
+{id:'first_escape',name:'全身而退',cat:'探索',desc:'成功撤離一次。',target:1,stat:'escapes',reward:{shards:15},icon:'🚪'},
+{id:'three_escape',name:'謹慎的探險家',cat:'探索',desc:'成功撤離 3 次。',target:3,stat:'escapes',reward:{points:1},icon:'🧭'},
+{id:'deep_5',name:'深入墓穴',cat:'探索',desc:'單次冒險抵達第 5 個節點。',target:5,stat:'maxDepth',reward:{shards:20},icon:'🕯️'},
+{id:'deep_10',name:'直面深淵',cat:'探索',desc:'單次冒險抵達第 10 個節點。',target:10,stat:'maxDepth',reward:{shards:35,title:'直面深淵'},icon:'🌑'},
+{id:'first_death',name:'代價沉重',cat:'探索',desc:'經歷第一次冒險死亡。',target:1,stat:'deaths',reward:{shards:5},icon:'🪦'},
+{id:'runs_10',name:'遠征老兵',cat:'探索',desc:'完成 10 次冒險結算。',target:10,stat:'runs',reward:{points:1},icon:'📜'},
+{id:'crypt_clear',name:'墓穴清理者',cat:'地城',desc:'擊敗遺忘墓穴的 Boss。',target:1,stat:'cryptClears',reward:{shards:25},icon:'☠️'},
+{id:'ruins_clear',name:'遺跡征服者',cat:'地城',desc:'擊敗古代遺跡的 Boss。',target:1,stat:'ruinsClears',reward:{shards:45,title:'遺跡征服者'},icon:'🏛️'},
+{id:'abyss_clear',name:'深淵終結者',cat:'地城',desc:'擊敗深淵魔域的 Boss。',target:1,stat:'abyssClears',reward:{points:2,title:'深淵終結者'},icon:'🔥'},
+{id:'knight_run',name:'鋼鐵壁壘',cat:'職業',desc:'使用騎士完成一次 Boss 遠征。',target:1,stat:'knightClears',reward:{shards:20},icon:'🛡️'},
+{id:'mage_run',name:'元素掌控者',cat:'職業',desc:'使用魔導士完成一次 Boss 遠征。',target:1,stat:'mageClears',reward:{shards:20},icon:'🔮'},
+{id:'assassin_unlock',name:'暗影現身',cat:'職業',desc:'累計成功撤離 3 次，解鎖刺客。',target:3,stat:'escapes',reward:{unlockClass:'assassin',title:'暗影行者'},icon:'🗡️'},
+{id:'priest_unlock',name:'聖光召喚',cat:'職業',desc:'累計完成 6 次冒險，解鎖牧師。',target:6,stat:'runs',reward:{unlockClass:'priest'},icon:'✨'},
+{id:'berserker_unlock',name:'狂怒試煉',cat:'職業',desc:'累計擊敗 3 名 Boss，解鎖狂戰士。',target:3,stat:'bossKills',reward:{unlockClass:'berserker'},icon:'🪓'},
+{id:'talent_1',name:'初窺天賦',cat:'養成',desc:'解鎖第一個永久天賦。',target:1,stat:'talentsBought',reward:{shards:10},icon:'🌿'},
+{id:'talent_6',name:'專精之路',cat:'養成',desc:'累計解鎖 6 個永久天賦。',target:6,stat:'talentsBought',reward:{points:1},icon:'🌳'},
+{id:'gear_5',name:'收藏新手',cat:'收集',desc:'永久裝備庫收集 5 件裝備。',target:5,stat:'gearCollected',reward:{shards:15},icon:'🎒'},
+{id:'gear_15',name:'裝備收藏家',cat:'收集',desc:'永久裝備庫收集 15 件裝備。',target:15,stat:'gearCollected',reward:{points:1,title:'裝備收藏家'},icon:'💎'},
+{id:'gold_500',name:'逐利者',cat:'收集',desc:'累計帶回 500 金幣。',target:500,stat:'goldEarned',reward:{shards:25},icon:'💰'},
+{id:'hidden_no_potion',name:'節制之道',cat:'隱藏',desc:'不使用藥水擊敗 Boss。',target:1,stat:'noPotionBoss',reward:{shards:35,title:'節制之道'},icon:'❔',hidden:true},
+{id:'hidden_low_hp',name:'絕境反擊',cat:'隱藏',desc:'生命值低於 10% 時擊敗 Boss。',target:1,stat:'lowHpBoss',reward:{points:1},icon:'❔',hidden:true},
+{id:'event_5',name:'命運旅人',cat:'探索',desc:'累計觸發 5 次特殊事件。',target:5,stat:'events',reward:{shards:20},icon:'🎭'}
+];
+const enemies={crypt:[['骷髏兵','💀',68,10,3,['骨刃斬擊','架起骨盾','骨刃斬擊']],['墓穴蝙蝠','🦇',54,12,2,['俯衝撕咬','盤旋觀察']],['腐屍守衛','🧟',92,11,5,['腐爛重擊','毒霧噴吐']],['怨靈祭司','👻',62,14,2,['幽魂箭','汲取生命']]],ruins:[['遺跡守衛','🤖',86,13,6,['符文重擊','啟動護盾']],['符文魔像','🗿',112,15,8,['巨石粉碎','蓄力震擊']],['機械蜂群','🐝',66,16,3,['蜂群突刺','高速盤旋']],['石像鬼','🦇',82,15,5,['俯衝爪擊','石化凝視']]],abyss:[['深淵獵犬','🐺',105,17,5,['撕裂獵殺','深淵嚎叫']],['墮落信徒','🧙',92,18,4,['暗影箭','獻祭咒術']],['虛空觸手','🦑',128,16,7,['觸手猛擊','腐蝕噴吐']],['惡魔戰士','👹',142,20,8,['地獄斬擊','燃燒衝鋒']]]};
+const rarity={common:{name:'普通',color:'common',mult:1},rare:{name:'稀有',color:'rare',mult:1.35},epic:{name:'史詩',color:'epic',mult:1.8},legendary:{name:'傳說',color:'legendary',mult:2.5},mythic:{name:'神話',color:'mythic',mult:3.5}};
+const gearBases=[['旅者長劍','weapon','atk',3],['符文短杖','weapon','atk',4],['獵魔短弓','weapon','atk',4],['守墓頭盔','head','hp',14],['鎖子胸甲','armor','def',3],['皮革護手','gloves','atk',2],['遠行靴','boots','hp',10],['守護徽記','accessory','def',2],['生命墜飾','accessory','hp',18],['精準戒指','accessory','crit',3]];
+const nodeTypes={combat:['⚔️','普通戰鬥','遭遇地城中的敵人。'],elite:['☠️','精英戰鬥','強敵守護著高品質獎勵。'],event:['🎭','特殊事件','命運將交給你一個選擇。'],shop:['⚖️','黑市商人','以金幣換取補給與力量。'],rest:['🏕️','營地休整','恢復生命，或整理你的構築。'],treasure:['🧰','古老寶箱','可能取得裝備、祝福或稀有素材。'],free:['🚪','安全撤離點','可以不消耗道具安全結束冒險。'],boss:['👑','區域 Boss','擊敗守關者，完成本次地城遠征。']};
+let meta,run,view='home',selectedClass='knight',selectedDungeon='crypt',loadout=[],achFilter='全部',talentClass='knight';
+function freshMeta(){return{shards:0,talentPoints:2,unlockedClasses:['knight','mage','ranger'],unlockedDungeons:['crypt'],talents:{},achievements:{},titles:[],title:'',stats:{runs:0,deaths:0,escapes:0,kills:0,bossKills:0,maxDepth:0,cryptClears:0,ruinsClears:0,abyssClears:0,knightClears:0,mageClears:0,assassinClears:0,rangerClears:0,priestClears:0,berserkerClears:0,talentsBought:0,gearCollected:0,goldEarned:0,events:0,noPotionBoss:0,lowHpBoss:0},stash:[],history:[],unlockedTitles:[]};}
+function init(){try{meta=JSON.parse(localStorage.getItem(STORE))||freshMeta()}catch{meta=freshMeta()}try{run=JSON.parse(localStorage.getItem(RUNSTORE))||null}catch{run=null}normalizeMeta();if(!meta.stash.length){meta.stash=starterGear();meta.stats.gearCollected=meta.stash.length;saveMeta()}renderTop();render();}
+function normalizeMeta(){const d=freshMeta();meta={...d,...meta,stats:{...d.stats,...(meta.stats||{})},unlockedClasses:meta.unlockedClasses||d.unlockedClasses,unlockedDungeons:meta.unlockedDungeons||d.unlockedDungeons,stash:meta.stash||[],talents:meta.talents||{},achievements:meta.achievements||{},history:meta.history||[]};}
+function starterGear(){return gearBases.slice(0,6).map((b,i)=>({id:'starter_'+i,name:b[0],slot:b[1],stat:b[2],value:b[3],rarity:'common',level:0,permanent:true}));}
+function saveMeta(){localStorage.setItem(STORE,JSON.stringify(meta));renderTop()}function saveRun(){if(run)localStorage.setItem(RUNSTORE,JSON.stringify(run));else localStorage.removeItem(RUNSTORE)}
+function renderTop(){$('#topShards').textContent=meta?.shards||0;$('#topPoints').textContent=meta?.talentPoints||0;$('#topRuns').textContent=meta?.stats?.runs||0;}
+function setView(v){if(run&&['home','talents','achievements','stash','codex','settings'].includes(v)){/* run remains resumable */}view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));render();}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view)});
+function render(){renderTop();const s=$('#screen');if(view==='home')s.innerHTML=renderHome();else if(view==='prepare')s.innerHTML=renderPrepare();else if(view==='run')s.innerHTML=renderRun();else if(view==='talents')s.innerHTML=renderTalents();else if(view==='achievements')s.innerHTML=renderAchievements();else if(view==='stash')s.innerHTML=renderStash();else if(view==='codex')s.innerHTML=renderCodex();else if(view==='settings')s.innerHTML=renderSettings();}
+function renderHome(){const cont=run?`<div class="panel row"><div><b class="gold">尚有一場遠征進行中</b><div class="muted tiny">${classes[run.cls].name} · ${dungeons[run.dungeon].name} · 深入 ${run.depth} 個節點</div></div><button class="primary" onclick="resumeRun()">繼續遠征 →</button></div>`:'';return `<section class="hero"><div class="eyebrow">The abyss is calling</div><h2>踏入深淵，打造你的命運</h2>${meta.title?`<span class="tag">稱號：${esc(meta.title)}</span>`:''}<p>每次遠征都是全新的冒險。選擇職業與起始裝備，在隨機地城中取得技能、祝福與戰利品。活著撤離，才能將裝備帶回永久收藏。</p><div class="row" style="justify-content:flex-start;margin-top:18px"><button class="primary" onclick="beginPrepare()">${run?'開始新的遠征':'開始遠征'}　→</button><button onclick="setView('talents')">永久天賦</button><button onclick="setView('achievements')">成就圖鑑</button></div></section>${cont}<div class="section-head"><div><h2>地城入口</h2><p>選擇已解鎖的地城主題。每次進入都會重新生成路線。</p></div></div><div class="grid three">${Object.entries(dungeons).map(([id,d])=>`<button class="dungeon-card ${meta.unlockedDungeons.includes(id)?'':'locked'}" onclick="${meta.unlockedDungeons.includes(id)?`chooseDungeon('${id}')`:`toast('${d.unlock}')`}"><div class="card-icon">${d.icon}</div><h3>${d.name}</h3><p>${d.desc}</p><div class="card-foot"><span class="tag">${d.theme}</span><span class="tag ${meta.unlockedDungeons.includes(id)?'green':'red'}">${meta.unlockedDungeons.includes(id)?'已解鎖':'未解鎖'}</span></div></button>`).join('')}</div><div class="section-head"><div><h2>遠征紀錄</h2><p>永久累積的探索成果</p></div></div><div class="grid four">${[['⚔️','擊敗敵人',meta.stats.kills],['👑','Boss 擊敗',meta.stats.bossKills],['🚪','成功撤離',meta.stats.escapes],['🧭','完成遠征',meta.stats.runs]].map(x=>`<div class="panel"><div class="muted tiny">${x[0]} ${x[1]}</div><div style="font-size:25px;font-weight:800;color:var(--gold2);margin-top:5px">${x[2]}</div></div>`).join('')}</div>`;}
+function chooseDungeon(id){selectedDungeon=id;beginPrepare()}
+function beginPrepare(){if(run&&!confirm('目前仍有一場未結束的遠征。開始新遠征會放棄目前進度，確定嗎？'))return;run=null;saveRun();if(!meta.unlockedDungeons.includes(selectedDungeon))selectedDungeon='crypt';selectedClass=meta.unlockedClasses[0];loadout=[];view='prepare';render();}
+function renderPrepare(){const cl=Object.entries(classes).map(([id,c])=>`<button class="class-card ${selectedClass===id?'selected':''} ${meta.unlockedClasses.includes(id)?'':'locked'}" onclick="${meta.unlockedClasses.includes(id)?`selectClass('${id}')`:`toast('尚未解鎖此職業')`}"><div class="card-icon">${meta.unlockedClasses.includes(id)?c.icon:'🔒'}</div><h3>${c.name}</h3><p>${c.role} · ${meta.unlockedClasses.includes(id)?c.desc:'完成指定成就後解鎖'}</p><div class="card-foot"><span class="tag">HP ${c.hp}</span><span class="tag">ATK ${c.atk}</span><span class="tag">${c.core}</span></div></button>`).join('');const gear=meta.stash.map((it,i)=>`<label class="inventory-item" style="display:flex;gap:9px;align-items:center;cursor:pointer"><input type="checkbox" ${loadout.includes(it.id)?'checked':''} onchange="toggleLoadout('${it.id}')" ${loadout.length>=3&&!loadout.includes(it.id)?'disabled':''}><span style="flex:1"><b class="rarity-${it.rarity}">${esc(it.name)}</b><div class="muted tiny">${slotName(it.slot)} · ${statText(it)}</div></span><span class="tag">${rarity[it.rarity].name}</span></label>`).join('');return `<div class="section-head"><div><h2>建立遠征</h2><p>每次冒險從 1 級開始。永久天賦與最多三件起始裝備提供起步優勢。</p></div><button onclick="setView('home')">返回大廳</button></div><div class="section-head"><div><h3>選擇職業</h3><p>未解鎖職業仍可查看介紹與解鎖條件。</p></div></div><div class="grid three">${cl}</div><div class="section-head"><div><h3>選擇地城</h3><p>本次遠征的敵人、Boss 與事件主題。</p></div></div><div class="grid three">${Object.entries(dungeons).map(([id,d])=>`<button class="dungeon-card ${selectedDungeon===id?'selected':''} ${meta.unlockedDungeons.includes(id)?'':'locked'}" onclick="${meta.unlockedDungeons.includes(id)?`selectedDungeon='${id}';render()`:`toast('${d.unlock}')`}"><div class="card-icon">${d.icon}</div><h3>${d.name}</h3><p>${d.theme}</p><span class="tag">${selectedDungeon===id?'目前選擇':'選擇地城'}</span></button>`).join('')}</div><div class="section-head"><div><h3>起始永久裝備 <span class="gold">${loadout.length}/3</span></h3><p>最多攜帶三件已擁有裝備。起始裝備不會因死亡而遺失。</p></div></div><div class="grid two">${gear||'<div class="panel muted">裝備庫目前沒有裝備。</div>'}</div><div class="panel row" style="margin-top:16px"><div><b>${classes[selectedClass].icon} ${classes[selectedClass].name} · ${dungeons[selectedDungeon].name}</b><div class="muted tiny">永久天賦加成會在冒險開始時計算。</div></div><button class="primary" onclick="startRun()">確認並開始遠征 →</button></div>`;}
+function selectClass(id){selectedClass=id;render()}
+function toggleLoadout(id){if(loadout.includes(id))loadout=loadout.filter(x=>x!==id);else if(loadout.length<3)loadout.push(id);render()}
+function getTalentBonuses(cls){const b={hp:0,mp:0,atk:0,def:0,crit:0,skill:0,startShield:0,startMp:0,counter:0,heal:0,boss:0,reduction:0,burn:0,mark:0,poison:0,execute:0,double:0,victoryHeal:0,rage:0,shield:0};for(const t of talentTrees[cls])if((meta.talents[cls]||[]).includes(t.id)){if(b[t.stat]!==undefined)b[t.stat]+=t.value;}return b;}
+function startRun(){if(!meta.unlockedClasses.includes(selectedClass)||!meta.unlockedDungeons.includes(selectedDungeon))return;const c=classes[selectedClass],tb=getTalentBonuses(selectedClass),selected=meta.stash.filter(x=>loadout.includes(x.id));let stats={hp:c.hp+(tb.hp||0),mp:c.mp+(tb.mp||0),atk:c.atk+(tb.atk||0),def:c.def+(tb.def||0),crit:c.crit+(tb.crit||0)};for(const it of selected){if(it.stat==='hp')stats.hp+=it.value;if(it.stat==='mp')stats.mp+=it.value;if(it.stat==='atk')stats.atk+=it.value;if(it.stat==='def')stats.def+=it.value;if(it.stat==='crit')stats.crit+=it.value;}
+run={cls:selectedClass,dungeon:selectedDungeon,mode:'story',level:1,xp:0,nextXp:35,hp:stats.hp,maxHp:stats.hp,mp:stats.mp,maxMp:stats.mp,atk:stats.atk,def:stats.def,crit:stats.crit,gold:25,depth:0,kills:0,bossDamage:0,bossKills:0,turn:1,core:0,shield:tb.startShield||0,guard:0,poison:0,burn:0,mark:0,rage:0,skillCd:[0,0,0],skills:[],boons:[],potions:2,extractTokens:0,startGear:selected.map(x=>({...x})),gear:{},lootBag:[],visited:[],log:['遠征開始。深淵正在等待你的選擇。'],nodeChoices:[],battle:null,usedPotion:false,freeExtract:false};for(const it of selected)run.gear[it.slot]=it;run.skills=c.skills.map((s,i)=>({name:s[0],cost:s[1],desc:s[2],kind:s[3],level:1,cd:0}));generateChoices();saveRun();view='run';render();}
+function generateChoices(){if(!run)return;let depth=run.depth+1;let pool=['combat','combat','event','shop','rest','treasure','elite'];if(depth===5)pool.push('free');if(depth>=10){run.nodeChoices=[{type:'boss',id:'boss_'+depth}];return;}let count=depth===1?3:2+Math.floor(Math.random()*2);let choices=[];if(depth===5)choices.push({type:'free',id:'free_'+depth});while(choices.length<count){let type=pool[Math.floor(Math.random()*pool.length)];if(depth<3&&type==='elite'&&Math.random()<.7)type='combat';if(type==='free'&&choices.some(x=>x.type==='free'))continue;choices.push({type,id:type+'_'+depth+'_'+Math.random().toString(36).slice(2,6)});}run.nodeChoices=choices;}
+function renderRun(){if(!run)return renderHome();const c=classes[run.cls],d=dungeons[run.dungeon],xpPct=run.xp/run.nextXp*100;let battle=run.battle;let left=`<div class="panel"><div class="run-head"><div><div class="eyebrow">${d.name} · ${c.name}</div><h2 style="margin:5px 0;font-family:Georgia,serif">第 ${run.depth+1} 個探索節點</h2><div class="muted tiny">冒險等級 ${run.level} · ${run.coreName||c.core} ${run.core}</div></div><div class="row"><button class="small" onclick="openRunBag()">🎒 戰利品</button><button class="small" onclick="openRunStatus()">📜 狀態</button></div></div><div class="run-stats"><div class="run-stat"><small>生命 HP</small><b>${run.hp}/${run.maxHp}</b><div class="progress hp"><i style="width:${run.hp/run.maxHp*100}%"></i></div></div><div class="run-stat"><small>魔力 MP</small><b>${run.mp}/${run.maxMp}</b><div class="progress mp"><i style="width:${run.mp/run.maxMp*100}%"></i></div></div><div class="run-stat"><small>攻擊 ATK</small><b>${run.atk}</b></div><div class="run-stat"><small>防禦 DEF</small><b>${run.def}</b></div><div class="run-stat"><small>經驗值</small><b>Lv.${run.level}</b><div class="progress xp"><i style="width:${xpPct}%"></i></div></div></div><div class="row tiny muted" style="margin-top:9px"><span>💰 ${run.gold} 金幣</span><span>🧪 藥水 ${run.potions}</span><span>🚪 撤離信標 ${run.extractTokens}</span><span>🛡 護盾 ${run.shield}</span></div></div>`;
+let main=battle?renderBattle():renderMap();let side=`<div class="panel"><h3>本次構築</h3><div class="muted tiny">已取得技能與祝福</div><div style="margin-top:8px">${run.skills.map(s=>`<span class="skill-chip">${esc(s.name)} Lv.${s.level}</span>`).join('')}${run.boons.map(b=>`<span class="skill-chip">✦ ${esc(b.name)}</span>`).join('')||''}</div><div class="divider"></div><h3>冒險紀錄</h3><div class="log" id="runLog">${run.log.slice(-12).reverse().map(x=>`<p>${esc(x)}</p>`).join('')}</div><div class="divider"></div><div class="row"><button class="small" onclick="openRunBag()">裝備管理</button><button class="small danger" onclick="abandonRun()">放棄遠征</button></div></div>`;
+return `<div class="row" style="margin-bottom:10px"><div class="muted tiny">${d.icon} ${d.name}　｜　冒險進度 ${run.depth}/10</div><button class="small" onclick="setView('home')">暫離畫面</button></div><div class="run-body"><div>${left}${main}</div><aside>${side}</aside></div>`;}
+function renderMap(){let choices=run.nodeChoices||[];return `<div class="panel"><div class="section-head" style="margin-top:0"><div><h3>選擇下一個房間</h3><p>每個節點都有不同風險與收益。選擇後將進入該房間。</p></div><span class="tag">路線 ${run.depth+1}/10</span></div><div class="map-choices">${choices.map((n,i)=>{let t=nodeTypes[n.type];return `<button class="node ${n.type}" onclick="enterNode(${i})"><span class="node-icon">${t[0]}</span><strong>${t[1]}</strong><small>${t[2]}</small></button>`}).join('')}</div><div class="divider"></div><div class="row"><div class="muted tiny">已探索 ${run.visited.length} 個節點 · 擊敗 ${run.kills} 名敵人</div><div class="row"><button class="small" onclick="usePotionOutside()">使用藥水</button>${run.extractTokens?`<button class="small danger" onclick="tryExtract(false)">使用撤離信標</button>`:''}</div></div></div>`;}
+function renderBattle(){const e=run.battle;if(!e)return '';return `<div class="panel"><div class="row"><div><div class="eyebrow">${e.boss?'BOSS ENCOUNTER':e.elite?'ELITE ENCOUNTER':'COMBAT'}</div><h3 style="font-size:20px;margin:5px 0">${e.icon} ${e.name}</h3></div><span class="tag ${e.boss?'red':e.elite?'':'blue'}">${e.boss?'Boss':e.elite?'精英':'普通敵人'}</span></div><div class="enemy-art">${e.icon}</div><div class="row"><b>敵人生命</b><span class="tiny">${e.hp}/${e.maxHp}</span></div><div class="progress hp"><i style="width:${Math.max(0,e.hp/e.maxHp*100)}%"></i></div><div class="intent" style="margin-top:11px">敵人預告：${esc(e.intent)}　·　回合 ${run.turn}</div><div class="divider"></div><div class="row"><b>選擇行動</b><span class="muted tiny">藥水不消耗主要行動</span></div><div class="action-grid"><button onclick="playerAttack()">⚔️ 普通攻擊<small>造成基礎攻擊傷害，不消耗 MP</small></button>${run.skills.map((s,i)=>`<button onclick="useSkill(${i})" ${run.mp<s.cost||s.cd>0?'disabled':''}>${['✦','❄️','☄️'][i]} ${esc(s.name)}<small>MP ${s.cost} · ${s.cd>0?'冷卻 '+s.cd:'可使用'} · ${esc(s.desc)}</small></button>`).join('')}<button onclick="playerDefend()">🛡️ 防禦<small>本回合大幅降低受到的傷害</small></button><button onclick="usePotionBattle()" ${run.potions<=0?'disabled':''}>🧪 使用藥水<small>生命藥水恢復 35% 最大 HP（剩餘 ${run.potions}）</small></button></div><div class="row" style="margin-top:12px"><span class="muted tiny">撤離成功率：${e.boss?'約 20%':e.elite?'約 35%':'約 50%'}</span><button class="small danger" onclick="tryExtract(true)" ${run.extractTokens<=0?'disabled':''}>消耗信標嘗試撤離</button></div></div>`;}
+function enterNode(i){const n=run.nodeChoices[i];if(!n)return;run.nodeChoices=[];if(n.type==='shop')run.shopSold=[];run.depth++;run.visited.push(n.type);meta.stats.maxDepth=Math.max(meta.stats.maxDepth,run.depth);checkAchievements();if(n.type==='combat'||n.type==='elite'||n.type==='boss'){startBattle(n.type);return;}if(n.type==='event'){showEvent();return;}if(n.type==='shop'){showShop();return;}if(n.type==='rest'){showRest();return;}if(n.type==='treasure'){showTreasure();return;}if(n.type==='free'){run.freeExtract=true;modal('安全撤離點','你找到一處受到古老結界保護的安全區域。可以立即撤離，完整帶回目前符合條件的戰利品。',[['安全撤離','primary',()=>finishRun('escape',true)],['繼續深入','',()=>{generateChoices();closeModal();saveRun();render()}]]);return;}saveRun();render();}
+function startBattle(type){let c=classes[run.cls],isBoss=type==='boss',isElite=type==='elite';let scale=1+run.depth*.14+(run.level-1)*.04;let base;if(isBoss){let d=dungeons[run.dungeon];base=[d.boss,d.bossIcon,190,20,9,['毀滅重擊','深淵蓄力','召喚護盾']];}else{let list=enemies[run.dungeon],pick=list[Math.floor(Math.random()*list.length)];base=[...pick];}let mult=isBoss?1.35:isElite?1.45:1;let hp=Math.floor(base[2]*scale*mult);let atk=Math.floor(base[3]*scale*(isBoss?1.2:1));run.battle={name:base[0],icon:base[1],maxHp:hp,hp,atk,def:Math.floor(base[4]*scale),intents:base[5],intent:base[5][Math.floor(Math.random()*base[5].length)],boss:isBoss,elite:isElite,poison:0,burn:0,weak:0,mark:0};run.turn=1;run.core=0;run.guard=0;run.shield+=Math.floor((getTalentBonuses(run.cls).startShield||0)*(1+(getTalentBonuses(run.cls).shield||0)/100));run.mp=Math.min(run.maxMp,run.mp+(getTalentBonuses(run.cls).startMp||0));run.battleStartHp=run.hp;run.log.unshift(`遭遇${isBoss?'Boss':isElite?'精英敵人':'敵人'}：${run.battle.name}。`);saveRun();render();}
+function logRun(t){run.log.unshift(t);run.log=run.log.slice(0,40);}
+function playerAttack(){if(!run?.battle)return;let e=run.battle;let tb=getTalentBonuses(run.cls);let coreMult=consumeCoreMultiplier();let dmg=calcDamage(run.atk,e.def,1)*coreMult*(run.atkBuff||1);if(e.boss||e.elite)dmg=Math.floor(dmg*(1+(tb.boss||0)/100));if(Math.random()*100<run.crit)dmg=Math.floor(dmg*1.7);if(run.cls==='assassin'&&e.mark>0)dmg=Math.floor(dmg*(1.2+(tb.mark||0)/100));if(run.cls==='berserker'&&run.hp/run.maxHp<.4)dmg=Math.floor(dmg*(1.25+(tb.rage||0)/100));e.hp-=dmg;gainCore(1);logRun(`你使用普通攻擊，造成 ${dmg} 點傷害。`);resolveAfterPlayer();}
+function calcDamage(atk,def,mult){return Math.max(1,Math.floor(atk*mult-def*.45));}
+function gainCore(n){run.core=Math.min(5,run.core+n);}
+function consumeCoreMultiplier(){if(run.core<5)return 1;run.core=0;logRun(classes[run.cls].core+'充滿，釋放職業爆發！');if(run.cls==='knight')run.shield+=12;if(run.cls==='priest')run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.12));if(run.cls==='ranger'&&run.battle)run.battle.mark=2;if(run.cls==='berserker')run.rage=Math.max(run.rage,1);return({knight:1.25,mage:1.5,assassin:1.55,ranger:1.3,priest:1.2,berserker:1.6})[run.cls]||1.25;}
+function useSkill(i){if(!run?.battle)return;let s=run.skills[i],e=run.battle;if(!s||run.mp<s.cost||s.cd>0)return;run.mp-=s.cost;s.cd=2;let dmg=0;let tb=getTalentBonuses(run.cls);let coreMult=consumeCoreMultiplier();switch(s.kind){case'shield':dmg=calcDamage(run.atk,e.def,1.5);e.weak=1;break;case'guard':run.shield+=Math.floor(run.def*2+18);run.guard=1;break;case'counter':dmg=calcDamage(run.atk,e.def,2.2*(1+(tb.counter||0)/100))*(run.guard?1.4:1);break;case'burn':dmg=calcDamage(run.atk,e.def,1.8);e.burn=3;break;case'freeze':dmg=calcDamage(run.atk,e.def,1);e.weak=2;break;case'burst':dmg=calcDamage(run.atk,e.def,3);break;case'backstab':dmg=calcDamage(run.atk,e.def,1.7);if(e.mark>0)dmg=Math.floor(dmg*1.5);break;case'poison':dmg=calcDamage(run.atk,e.def,.9);e.poison=3;break;case'execute':dmg=calcDamage(run.atk,e.def,2.2)*(e.hp/e.maxHp<.35?1.8+(tb.execute||0)/100:1);break;case'double':dmg=calcDamage(run.atk,e.def,.75)*2*(1+(tb.double||0)/100);break;case'mark':e.mark=3;dmg=calcDamage(run.atk,e.def,.5);break;case'pierce':dmg=calcDamage(run.atk,e.def,2.3);break;case'heal':run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.25*(1+(tb.heal||0)/100)));dmg=calcDamage(run.atk,e.def,.5);break;case'holy':dmg=calcDamage(run.atk,e.def,1.7);break;case'sanctuary':run.shield+=25;run.regen=2;break;case'slam':dmg=calcDamage(run.atk,e.def,1.9);run.hp=Math.max(1,run.hp-6);break;case'lifesteal':dmg=calcDamage(run.atk,e.def,1.4);run.hp=Math.min(run.maxHp,run.hp+Math.floor(dmg*.25));break;case'rage':run.rage=3;run.atkBuff=1.35;break;}if(dmg){dmg=Math.floor(dmg*coreMult*(run.atkBuff||1)*(1+Math.max(0,s.level-1)*.12));if(s.kind==='backstab')dmg=Math.floor(dmg*1.7);if(run.cls==='mage')dmg=Math.floor(dmg*1.08);if(tb.skill)dmg=Math.floor(dmg*(1+tb.skill/100));e.hp-=dmg;logRun(`施放「${s.name}」，造成 ${dmg} 點傷害。`);}else logRun(`施放「${s.name}」。`);gainCore(2);resolveAfterPlayer();}
+function playerDefend(){if(!run?.battle)return;gainCore(1);run.guard=1;run.shield+=Math.floor(run.def*.8+5);logRun('你採取防禦姿態，獲得護盾。');resolveEnemyTurn();}
+function resolveAfterPlayer(){if(run.battle&&run.battle.hp<=0){winBattle();return;}resolveEnemyTurn();}
+function resolveEnemyTurn(){let e=run.battle;if(!e)return;let intent=e.intent,raw=e.atk;if(e.weak>0)raw=Math.floor(raw*.7);if(intent.includes('蓄力')){e.charged=true;logRun(`${e.name}正在蓄力，準備強力攻擊。`);}else if(intent.includes('護盾')){e.hp=Math.min(e.maxHp,e.hp+Math.floor(e.maxHp*.12));logRun(`${e.name}啟動防護機制，恢復部分生命。`);}else{let mult=intent.includes('重擊')||intent.includes('粉碎')||intent.includes('毀滅')?1.45:1;if(e.charged){mult=2;e.charged=false;}if(intent.includes('毒')||intent.includes('腐蝕'))run.poison=Math.max(run.poison,2);let dmg=Math.max(1,Math.floor(raw*mult-run.def*.5));let reduction=getTalentBonuses(run.cls).reduction||0;dmg=Math.floor(dmg*(1-reduction/100));if(run.guard)dmg=Math.floor(dmg*.45);if(run.shield>0){let absorb=Math.min(run.shield,dmg);run.shield-=absorb;dmg-=absorb;}run.hp=Math.max(0,run.hp-dmg);gainCore(1);logRun(`${e.name}使用「${intent}」，造成 ${dmg} 點傷害。`);}run.guard=0;if(e.burn>0){let d=4+(getTalentBonuses(run.cls).burn||0);e.hp-=d;e.burn--;logRun(`燃燒造成 ${d} 點傷害。`);}if(e.poison>0){let d=5+(getTalentBonuses(run.cls).poison||0);e.hp-=d;e.poison--;}if(run.poison>0){let d=5;run.hp=Math.max(0,run.hp-d);run.poison--;logRun(`中毒造成 ${d} 點傷害。`);}if(run.regen>0){run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.05));run.regen--;}if(run.hp<=0){dieRun();return;}if(e.hp<=0){winBattle();return;}run.mp=Math.min(run.maxMp,run.mp+(run.cls==='mage'||run.cls==='priest'?7:4));run.skills.forEach(s=>s.cd=Math.max(0,s.cd-1));if(run.rage>0){run.rage--;if(run.rage===0)run.atkBuff=1;}run.turn++;e.intent=e.intents[Math.floor(Math.random()*e.intents.length)];saveRun();render();}
+function winBattle(){let e=run.battle;if(!e)return;run.kills++;meta.stats.kills++;let gold=e.boss?85:e.elite?35:18;let xp=e.boss?90:e.elite?42:24;run.gold+=gold;logRun(e.boss?`擊敗 ${e.name}，獲得 ${gold} 金幣與 Boss 戰利品。`:`擊敗 ${e.name}，獲得 ${gold} 金幣與 ${xp} 經驗。`);if(e.boss){run.bossKills++;meta.stats.bossKills++;run.pendingBossClear=true;if(run.cls==='knight')meta.stats.knightClears++;if(run.cls==='mage')meta.stats.mageClears++;if(run.cls==='assassin')meta.stats.assassinClears++;if(run.cls==='ranger')meta.stats.rangerClears++;if(run.cls==='priest')meta.stats.priestClears++;if(run.cls==='berserker')meta.stats.berserkerClears++;if(run.dungeon==='crypt')meta.stats.cryptClears++;if(run.dungeon==='ruins')meta.stats.ruinsClears++;if(run.dungeon==='abyss')meta.stats.abyssClears++;if(!run.usedPotion)meta.stats.noPotionBoss++;if(run.hp/run.maxHp<.1)meta.stats.lowHpBoss++;let bossGear=makeGear(true);run.lootBag.push(bossGear);logRun(`Boss 專屬戰利品：${bossGear.name}。`);meta.stats.events+=0;checkAchievements();saveMeta();saveRun();run.battle=null;render();modal('Boss 已擊敗','守關者倒下，這次地城遠征已完成。擊敗 Boss 可取得完整通關獎勵。',[['結算並撤離','primary',()=>finishRun('boss',true)]]);return;}if(e.elite||Math.random()<.32){let item=makeGear(false);run.lootBag.push(item);logRun(`取得裝備：${item.name}。`);}if(run.cls==='priest')run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*(.05+(getTalentBonuses(run.cls).victoryHeal||0)/100)));
+if(run.cls!=='priest'&&(getTalentBonuses(run.cls).victoryHeal||0)>0)run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*getTalentBonuses(run.cls).victoryHeal/100));run.battle=null;run.mp=Math.min(run.maxMp,run.mp+8);gainXp(xp);generateChoices();checkAchievements();saveMeta();saveRun();render();}
+function gainXp(n){run.xp+=n;while(run.xp>=run.nextXp){run.xp-=run.nextXp;run.level++;run.nextXp=Math.floor(run.nextXp*1.22+8);let c=classes[run.cls];run.maxHp+=Math.floor(c.hp*.045);run.maxMp+=Math.floor(c.mp*.04);run.atk+=run.level%2===0?2:1;run.def+=run.level%3===0?1:0;run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.12));run.mp=Math.min(run.maxMp,run.mp+Math.floor(run.maxMp*.15));showLevelUp();}}
+function grantBonusSkill(){let b=bonusSkills[run.cls];if(!b)return; if(run.skills.some(s=>s.name===b[0])){let s=run.skills[Math.floor(Math.random()*run.skills.length)];s.level++;return '強化「'+s.name+'」至 Lv.'+s.level;}run.skills.push({name:b[0],cost:b[1],desc:b[2],kind:b[3],level:1,cd:0});return '習得新技能「'+b[0]+'」。';}
+function addBoon(name){let same=run.boons.filter(b=>b.name===name).length;if(same>=3){run.gold+=12;return '相同祝福已達上限，轉化為 12 金幣。';}run.boons.push({name});if(name==='戰意祝福')run.atk+=2;if(name==='守護祝福')run.def+=2;if(name==='精準祝福')run.crit+=4;if(name==='吸血祝福')run.lifesteal=true;return '取得祝福：'+name+'。';}
+function showLevelUp(){let options=[{name:'強健體魄',desc:'最大生命 +18，立即恢復 12% 生命。',apply:()=>{run.maxHp+=18;run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.12));}},{name:'魔力淬鍊',desc:'最大魔力 +15，立即恢復 15 魔力。',apply:()=>{run.maxMp+=15;run.mp=Math.min(run.maxMp,run.mp+15);}},{name:'銳利攻勢',desc:'攻擊 +3。',apply:()=>run.atk+=3},{name:'堅定防線',desc:'防禦 +2，獲得 10 點護盾。',apply:()=>{run.def+=2;run.shield+=10;}},{name:'精準打擊',desc:'暴擊率 +4%。',apply:()=>run.crit+=4},{name:'戰技精進',desc:'隨機一項職業技能等級 +1，傷害提高。',apply:()=>{let s=run.skills[Math.floor(Math.random()*run.skills.length)];s.level++;s.cost=Math.max(4,s.cost-1);logRun('技能「'+s.name+'」強化至 Lv.'+s.level+'。');}},{name:'領悟新戰技',desc:'習得職業專屬額外技能；若已習得則隨機強化現有技能。',apply:()=>logRun(grantBonusSkill())},{name:'祝福共鳴',desc:'隨機取得一種被動祝福：攻擊、防禦、暴擊或吸血。',apply:()=>logRun(addBoon(['戰意祝福','守護祝福','精準祝福','吸血祝福'][Math.floor(Math.random()*4)]))}];let pick=[];while(pick.length<3){let o=options[Math.floor(Math.random()*options.length)];if(!pick.includes(o))pick.push(o);}modal(`升級！冒險等級 ${run.level}`,`<p>選擇一項強化，塑造本次遠征的構築方向。</p>${pick.map((o,i)=>`<button class="choice-card" onclick="chooseLevel(${options.indexOf(o)})"><b class="gold">${o.name}</b><p>${o.desc}</p></button>`).join('')}`,[]);window._levelOptions=options;window._levelPicks=pick;}
+function chooseLevel(i){let o=window._levelOptions?.[i];if(!o)return;o.apply();window._levelPicks=null;closeModal();logRun(`升級選擇：${o.name}。`);saveRun();render();}
+function makeGear(boss=false){let base=gearBases[Math.floor(Math.random()*gearBases.length)],rarities=boss?['epic','legendary','legendary','mythic']:['common','rare','rare','epic'];let r=rarities[Math.floor(Math.random()*rarities.length)],mult=rarity[r].mult;return{id:'loot_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:(r==='legendary'?'傳說·':r==='epic'?'史詩·':r==='mythic'?'神話·':'')+base[0],slot:base[1],stat:base[2],value:Math.max(1,Math.floor(base[3]*mult)),rarity:r,level:0,permanent:false};}
+function usePotionOutside(){if(!run||run.potions<=0){toast('沒有生命藥水');return;}if(run.hp>=run.maxHp){toast('生命值已滿');return;}run.potions--;run.usedPotion=true;let h=Math.floor(run.maxHp*.35);run.hp=Math.min(run.maxHp,run.hp+h);logRun(`使用生命藥水，恢復 ${h} HP。`);saveRun();render();}
+function usePotionBattle(){if(!run?.battle||run.potions<=0||run.hp>=run.maxHp){toast('目前無法使用藥水');return;}run.potions--;run.usedPotion=true;let h=Math.floor(run.maxHp*.35);run.hp=Math.min(run.maxHp,run.hp+h);logRun(`使用生命藥水，恢復 ${h} HP。藥水不消耗主要行動。`);saveRun();render();}
+function tryExtract(inBattle){if(!run||run.extractTokens<=0)return;run.extractTokens--;let e=run.battle;let chance=e?(e.boss?.2:e.elite?.35:.5):1;if(e&&run.poison>0)chance-=.1;if(Math.random()<chance){logRun('撤離成功！你帶著戰利品離開深淵。');finishRun('escape',true);}else{logRun('撤離失敗！信標已消耗，敵人趁機發動攻擊。');if(inBattle)resolveEnemyTurn();else{saveRun();render();toast('撤離失敗');}}}
+function finishRun(reason,success){if(!run)return;let depth=run.depth,kills=run.kills,gold=run.gold;let shards=success?Math.floor(depth*2.2+kills*.8+run.bossKills*12):Math.floor((depth*1.2+kills*.45+run.bossDamage*.02)*.45);if(success){if(reason==='escape')meta.stats.escapes++;meta.stats.goldEarned+=gold;meta.stats.runs++;let startIds=run.startGear.map(x=>x.id);for(const it of run.lootBag){meta.stash.push({...it,permanent:true});}for(const [slot,it] of Object.entries(run.gear)){if(it&&!startIds.includes(it.id)&&!meta.stash.some(x=>x.id===it.id))meta.stash.push({...it,permanent:true});}meta.stats.gearCollected=meta.stash.length;}else{meta.stats.deaths++;meta.stats.runs++;}
+meta.shards+=shards;if(success&&reason==='boss'){if(meta.stats.bossKills>=3&&!meta.unlockedDungeons.includes('ruins'))meta.unlockedDungeons.push('ruins');if(meta.stats.ruinsClears>=2&&!meta.unlockedDungeons.includes('abyss'))meta.unlockedDungeons.push('abyss');meta.talentPoints+=1;}let record={date:new Date().toLocaleDateString('zh-TW'),class:classes[run.cls].name,dungeon:dungeons[run.dungeon].name,depth,kills,success,reason,shards,gold:success?gold:0};meta.history.unshift(record);meta.history=meta.history.slice(0,20);checkAchievements();saveMeta();run=null;saveRun();view='home';render();modal(success?'遠征結算':'遠征陣亡',`<div class="grid two"><div class="panel"><div class="muted tiny">探索深度</div><b class="gold" style="font-size:24px">${depth}</b></div><div class="panel"><div class="muted tiny">擊敗敵人</div><b class="gold" style="font-size:24px">${kills}</b></div><div class="panel"><div class="muted tiny">永久深淵印記</div><b class="gold" style="font-size:24px">+${shards}</b></div><div class="panel"><div class="muted tiny">帶回金幣</div><b class="gold" style="font-size:24px">${success?gold:0}</b></div></div><p>${success?'成功撤離！本次取得的裝備已加入永久裝備庫。':'你在深淵中倒下。本次冒險裝備、金幣與臨時能力已遺失，但仍保留部分永久成長資源。'}</p>`,[['返回遠征大廳','primary',()=>{closeModal();render()}]]);}
+function dieRun(){let e=run.battle;if(e?.boss)run.bossDamage+=Math.max(0,e.maxHp-e.hp);logRun('你的生命值歸零，遠征結束。');finishRun('death',false);}
+function abandonRun(){modal('放棄本次遠征？','放棄遠征會視同死亡結算，失去本次冒險取得的裝備與臨時資源。',[['繼續冒險','',closeModal],['放棄遠征','danger',()=>finishRun('death',false)]]);}
+function showEvent(){meta.stats.events++;let events=[{title:'殘破祭壇',desc:'祭壇上殘留著微弱的古老力量。',choices:[['獻上生命：失去 12% 最大 HP，攻擊永久提升 3（本次冒險）。',()=>{run.hp=Math.max(1,run.hp-Math.floor(run.maxHp*.12));run.atk+=3;}],['接受祝福：恢復 25% HP，獲得 8 點護盾。',()=>{run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.25));run.shield+=8;}]]},{title:'迷途商旅',desc:'一名受傷的旅人願意用情報交換補給。',choices:[['支付 15 金幣，取得撤離信標。',()=>{if(run.gold<15){toast('金幣不足');return false;}run.gold-=15;run.extractTokens++;}],['分享補給：失去一瓶藥水，獲得 20 金幣。',()=>{if(run.potions<1){toast('沒有藥水');return false;}run.potions--;run.gold+=20;}]]},{title:'詛咒之鏡',desc:'鏡中映照出另一個更強大的你，但代價尚未可知。',choices:[['接受詛咒：攻擊 +7，最大 HP -15。',()=>{run.atk+=7;run.maxHp=Math.max(30,run.maxHp-15);run.hp=Math.min(run.hp,run.maxHp);}],['拒絕誘惑：恢復 15 MP。',()=>{run.mp=Math.min(run.maxMp,run.mp+15);}]]},{title:'命運賭局',desc:'古老骰盅發出低語，要求你押上金幣。',choices:[['押注 20 金幣：成功獲得 55 金幣，失敗一無所獲。',()=>{if(run.gold<20){toast('金幣不足');return false;}run.gold-=20;if(Math.random()<.55)run.gold+=55;}],['不參與，安全離開。',()=>{}]]}];let ev=events[Math.floor(Math.random()*events.length)];modal(ev.title,`<p>${ev.desc}</p>${ev.choices.map((c,i)=>`<button class="choice-card" onclick="eventChoice(${i})"><b>${c[0]}</b></button>`).join('')}`,[]);window._currentEvent=ev;}
+function eventChoice(i){let c=window._currentEvent?.choices[i];if(!c)return;let ok=c[1]();if(ok===false)return;logRun(`特殊事件：${window._currentEvent.title}。`);closeModal();generateChoices();checkAchievements();saveMeta();saveRun();render();}
+function showShop(){let goods=[{name:'生命藥水',desc:'恢復 35% 最大 HP。',cost:18,act:()=>run.potions++},{name:'撤離信標',desc:'增加一次撤離嘗試。',cost:35,act:()=>run.extractTokens++},{name:'磨刀石',desc:'本次冒險攻擊 +3。',cost:30,act:()=>run.atk+=3},{name:'防護符文',desc:'本次冒險防禦 +2。',cost:28,act:()=>run.def+=2},{name:'隨機裝備',desc:'取得一件隨機裝備。',cost:55,act:()=>run.lootBag.push(makeGear(false))}];modal('黑市商人','<p>商人只接受金幣。每件商品限購一次。</p>'+goods.map((g,i)=>g&&!run.shopSold?.includes(i)?`<button class="choice-card" onclick="buyGood(${i})"><div class="row"><b class="gold">${g.name}</b><b>${g.cost} G</b></div><p>${g.desc}</p></button>`:'').join('')+'<div class="tiny muted">目前金幣：'+run.gold+'</div>',[['離開商店','',()=>{closeModal();generateChoices();saveRun();render()}]]);window._shopGoods=goods;}
+function buyGood(i){let g=window._shopGoods[i];if(!g||run.shopSold?.includes(i))return;if(run.gold<g.cost){toast('金幣不足');return;}run.gold-=g.cost;g.act();run.shopSold=run.shopSold||[];run.shopSold.push(i);toast('購買成功');saveRun();showShop();}
+function showRest(){modal('冒險者營地','<p>你找到一處暫時安全的營地，可以選擇休整方式。</p><button class="choice-card" onclick="restChoice(0)"><b class="gold">短暫休息</b><p>恢復 35% 最大生命。</p></button><button class="choice-card" onclick="restChoice(1)"><b class="gold">冥想</b><p>恢復 35% 最大魔力，並獲得 8 點護盾。</p></button><button class="choice-card" onclick="restChoice(2)"><b class="gold">整理裝備</b><p>攻擊或防禦擇一提升 2 點。</p></button>',[['離開營地','',()=>{closeModal();generateChoices();saveRun();render()}]]);}
+function restChoice(i){if(i===0)run.hp=Math.min(run.maxHp,run.hp+Math.floor(run.maxHp*.35));if(i===1){run.mp=Math.min(run.maxMp,run.mp+Math.floor(run.maxMp*.35));run.shield+=8;}if(i===2)modal('整理裝備','<button class="choice-card" onclick="run.atk+=2;finishRest()">攻擊 +2</button><button class="choice-card" onclick="run.def+=2;finishRest()">防禦 +2</button>',[]);else finishRest();}
+function finishRest(){closeModal();generateChoices();saveRun();render();}
+function showTreasure(){let roll=Math.random();let text='',action;if(roll<.45){let it=makeGear(false);run.lootBag.push(it);text=`寶箱中找到裝備：${it.name}。`;action=()=>{};}else if(roll<.75){let b={name:['戰意祝福','守護祝福','精準祝福','吸血祝福'][Math.floor(Math.random()*4)],desc:'本次冒險獲得永久至結束的被動效果。'};text=addBoon(b.name);}else{run.gold+=35;run.extractTokens++;text='找到 35 金幣與一枚撤離信標。';}logRun(text);modal('古老寶箱',`<p>${text}</p><p class="muted tiny">寶箱已開啟，繼續前進吧。</p>`,[['繼續探索','primary',()=>{closeModal();generateChoices();saveRun();render()}]]);}
+function openRunBag(){if(!run)return;let list=run.lootBag.map((it,i)=>`<div class="inventory-item"><div class="row"><b class="rarity-${it.rarity}">${esc(it.name)}</b><span class="tag">${rarity[it.rarity].name}</span></div><p class="muted tiny">${slotName(it.slot)} · ${statText(it)}</p><button class="small" onclick="equipLoot(${i})">裝備（替換目前欄位）</button></div>`).join('');modal('本次冒險裝備',`<p>目前裝備會在成功撤離時帶回。起始永久裝備即使死亡也不會遺失。</p><div class="grid two">${Object.entries(run.gear).map(([s,it])=>`<div class="inventory-item"><b>${slotName(s)}</b><p class="tiny">${it?esc(it.name)+' · '+statText(it):'空欄'}</p></div>`).join('')}</div><div class="divider"></div>${list||'<p class="muted">尚未取得新裝備。</p>'}`,[['關閉','',closeModal]]);}
+function equipLoot(i){let it=run.lootBag[i];if(!it)return;let old=run.gear[it.slot];if(old){applyGearStats(old,-1);if(!run.startGear.some(x=>x.id===old.id))run.lootBag.push(old);}run.gear[it.slot]=it;applyGearStats(it,1);run.lootBag.splice(i,1);closeModal();openRunBag();saveRun();render();}
+function applyGearStats(it,sign){if(!it)return;let v=it.value*sign;if(it.stat==='hp'){run.maxHp=Math.max(1,run.maxHp+v);run.hp=Math.min(run.hp,run.maxHp);}if(it.stat==='mp'){run.maxMp=Math.max(0,run.maxMp+v);run.mp=Math.min(run.mp,run.maxMp);}if(it.stat==='atk')run.atk=Math.max(1,run.atk+v);if(it.stat==='def')run.def=Math.max(0,run.def+v);if(it.stat==='crit')run.crit=Math.max(0,run.crit+v);}
+function openRunStatus(){modal('冒險狀態',`<div class="grid two">${[['職業',classes[run.cls].name],['等級',run.level],['HP',run.hp+'/'+run.maxHp],['MP',run.mp+'/'+run.maxMp],['攻擊',run.atk],['防禦',run.def],['暴擊率',run.crit+'%'],['核心資源',run.core+'/5']].map(x=>`<div class="inventory-item"><small class="muted">${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div><div class="divider"></div><b>技能與祝福</b><p>${run.skills.map(s=>esc(s.name)+' Lv.'+s.level).join('、')}</p><p>${run.boons.map(b=>esc(b.name)).join('、')||'尚無祝福'}</p>`,[['關閉','',closeModal]]);}
+function slotName(s){return({weapon:'武器',head:'頭盔',armor:'盔甲',gloves:'護手',boots:'鞋子',accessory:'飾品'})[s]||s;}
+function statText(it){return({atk:'攻擊',def:'防禦',hp:'生命',mp:'魔力',crit:'暴擊率'})[it.stat]+' +'+it.value+(it.stat==='crit'?'%':'');}
+function renderTalents(){let c=classes[talentClass],tree=talentTrees[talentClass],owned=meta.talents[talentClass]||[];return `<div class="section-head"><div><h2>永久天賦</h2><p>六職業獨立天賦樹。天賦在每次遠征開始時提供永久起步加成。</p></div><div class="pill">可用天賦點 <b>${meta.talentPoints}</b></div></div><div class="filterbar">${Object.entries(classes).map(([id,x])=>`<button class="${talentClass===id?'active':''}" onclick="talentClass='${id}';render()">${x.icon} ${x.name}${meta.unlockedClasses.includes(id)?'':' 🔒'}</button>`).join('')}</div><div class="panel"><div class="row"><div><h3>${c.icon} ${c.name} · 天賦路線</h3><div class="muted tiny">${c.role}｜已解鎖 ${owned.length}/${tree.length}</div></div><button class="small danger" onclick="resetTalents('${talentClass}')">重置此職業天賦</button></div><div class="divider"></div><div class="talent-grid">${tree.map((t,i)=>{let has=owned.includes(t.id),req=!t.requires||owned.includes(t.requires),can=req&&!has&&meta.talentPoints>=t.cost&&meta.unlockedClasses.includes(talentClass);return `<button class="talent-node ${has?'owned':can?'available':'locked'}" onclick="buyTalent('${talentClass}','${t.id}')"><div class="row"><span>${has?'✦':can?'◇':'🔒'}</span><span class="tag">${t.cost} 點</span></div><strong>${t.name}</strong><small>${t.desc}</small><div class="tiny muted" style="margin-top:8px">${has?'已解鎖':!req?'需要前置天賦':can?'點擊解鎖':'尚未滿足條件'}</div></button>`}).join('')}</div></div><div class="panel"><h3>天賦設計說明</h3><p class="muted tiny">各職業天賦樹包含生存、輸出、職業機制與技能強化方向。高階節點需要前置天賦。重置會退還全部天賦點，不會移除已取得的職業解鎖。</p></div>`;}
+function buyTalent(cls,id){let t=talentTrees[cls].find(x=>x.id===id);if(!t)return;let owned=meta.talents[cls]||[];if(owned.includes(id)){toast('已經解鎖');return;}if(t.requires&&!owned.includes(t.requires)){toast('尚未解鎖前置天賦');return;}if(!meta.unlockedClasses.includes(cls)){toast('尚未解鎖此職業');return;}if(meta.talentPoints<t.cost){toast('天賦點不足');return;}meta.talentPoints-=t.cost;meta.talents[cls]=[...owned,id];meta.stats.talentsBought++;checkAchievements();saveMeta();render();toast('天賦解鎖成功');}
+function resetTalents(cls){let owned=meta.talents[cls]||[];if(!owned.length)return toast('沒有已解鎖的天賦');let refund=talentTrees[cls].filter(t=>owned.includes(t.id)).reduce((n,t)=>n+t.cost,0);modal('重置天賦',`<p>重置 ${classes[cls].name} 的天賦樹，將退還 ${refund} 點天賦點。確定要重置嗎？</p>`,[['取消','',closeModal],['確認重置','danger',()=>{meta.talentPoints+=refund;meta.talents[cls]=[];meta.stats.talentsBought=Math.max(0,meta.stats.talentsBought-owned.length);saveMeta();closeModal();render()}]]);}
+function checkAchievements(){if(!meta)return;for(const a of achievements){if(meta.achievements[a.id]?.claimed)continue;let val=meta.stats[a.stat]||0;if(a.stat==='maxDepth'&&run)val=Math.max(val,run.depth);if(val>=a.target){meta.achievements[a.id]=meta.achievements[a.id]||{unlocked:true,claimed:false};meta.achievements[a.id].unlocked=true;}}}
+function renderAchievements(){let cats=['全部',...new Set(achievements.map(a=>a.cat))];let list=achievements.filter(a=>(achFilter==='全部'||a.cat===achFilter)&&(!a.hidden||meta.achievements[a.id]?.unlocked||meta.achievements[a.id]?.claimed));return `<div class="section-head"><div><h2>成就圖鑑</h2><p>跨越每一次死亡與遠征，累積你的深淵紀錄。</p></div><div class="pill">已完成 <b>${achievements.filter(a=>meta.achievements[a.id]?.claimed).length}/${achievements.length}</b></div></div><div class="panel row"><div><b>目前展示稱號</b><div class="muted tiny">${meta.title||'尚未選擇稱號'}</div></div><select onchange="changeTitle(this.value)"><option value="">不展示稱號</option>${meta.titles.map(t=>`<option value="${esc(t)}" ${meta.title===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="filterbar">${cats.map(c=>`<button class="${achFilter===c?'active':''}" onclick="achFilter='${c}';render()">${c}</button>`).join('')}</div><div class="grid two">${list.map(a=>{let st=meta.stats[a.stat]||0,un=meta.achievements[a.id]?.unlocked||st>=a.target,claimed=meta.achievements[a.id]?.claimed;return `<div class="achievement ${claimed?'done':''}"><div class="row"><span class="card-icon">${a.icon}</span><span class="tag">${a.cat}</span></div><h4>${a.name}</h4><p class="muted tiny">${a.desc}</p><div class="progress"><i style="width:${Math.min(100,st/a.target*100)}%"></i></div><div class="row tiny muted" style="margin-top:7px"><span>${Math.min(st,a.target)} / ${a.target}</span><span>${claimed?'已領取':un?'可領取獎勵':'進行中'}</span></div><div class="row" style="margin-top:8px"><small class="gold">${rewardText(a.reward)}</small>${un&&!claimed?`<button class="small primary" onclick="claimAchievement('${a.id}')">領取</button>`:''}</div></div>`}).join('')||'<div class="panel muted">此分類尚無可顯示成就。</div>'}</div>`;}
+function rewardText(r){let a=[];if(r.shards)a.push('印記 '+r.shards);if(r.points)a.push('天賦點 '+r.points);if(r.unlockClass)a.push('解鎖 '+classes[r.unlockClass].name);if(r.title)a.push('稱號「'+r.title+'」');return a.join(' · ')||'特殊獎勵';}
+function changeTitle(t){meta.title=t;saveMeta();render();}
+function claimAchievement(id){let a=achievements.find(x=>x.id===id);if(!a)return;let st=meta.stats[a.stat]||0;if(st<a.target&&!meta.achievements[id]?.unlocked){toast('尚未完成');return;}meta.achievements[id]={unlocked:true,claimed:true};let r=a.reward;if(r.shards)meta.shards+=r.shards;if(r.points)meta.talentPoints+=r.points;if(r.unlockClass&&!meta.unlockedClasses.includes(r.unlockClass))meta.unlockedClasses.push(r.unlockClass);if(r.title&&!meta.titles.includes(r.title))meta.titles.push(r.title);saveMeta();render();toast('成就獎勵已領取');}
+function renderStash(){return `<div class="section-head"><div><h2>永久裝備庫</h2><p>成功撤離帶回的裝備會永久保存在此。死亡不會失去起始永久裝備。</p></div><span class="pill">收藏 <b>${meta.stash.length}</b> 件</span></div><div class="grid two">${meta.stash.map((it,i)=>`<div class="inventory-item"><div class="row"><h4 class="rarity-${it.rarity}">${esc(it.name)}</h4><span class="tag">${rarity[it.rarity].name}</span></div><p class="muted tiny">${slotName(it.slot)} · ${statText(it)}</p><div class="row"><span class="tiny muted">強化 +${it.level||0}</span><button class="small" onclick="upgradeGear(${i})">強化（印記 8）</button></div></div>`).join('')||'<div class="panel muted">尚無永久裝備。</div>'}</div>`;}
+function upgradeGear(i){let it=meta.stash[i];if(!it)return;if(meta.shards<8){toast('深淵印記不足');return;}if((it.level||0)>=5){toast('此裝備已達目前強化上限');return;}meta.shards-=8;it.level=(it.level||0)+1;it.value+=it.stat==='hp'?5:it.stat==='crit'?1:1;saveMeta();render();toast('裝備強化成功');}
+function renderCodex(){return `<div class="section-head"><div><h2>冒險圖鑑</h2><p>記錄地城、職業與敵人的已知情報。</p></div></div><div class="grid three">${Object.entries(dungeons).map(([id,d])=>`<div class="panel"><div class="card-icon">${d.icon}</div><h3>${d.name}</h3><p class="muted tiny">${d.desc}</p><div class="divider"></div><b class="gold">敵人陣營</b><p class="tiny">${d.enemy.join('、')}</p><b class="gold">區域 Boss</b><p class="tiny">${d.boss}</p><span class="tag ${meta.unlockedDungeons.includes(id)?'green':'red'}">${meta.unlockedDungeons.includes(id)?'已解鎖':'尚未解鎖'}</span></div>`).join('')}</div><div class="section-head"><div><h2>職業圖鑑</h2><p>未解鎖職業仍可預覽基本定位與技能。</p></div></div><div class="grid three">${Object.entries(classes).map(([id,c])=>`<div class="panel"><div class="card-icon">${c.icon}</div><h3>${c.name}</h3><p class="muted tiny">${c.role} · ${c.desc}</p><div class="tiny">核心資源：<b class="gold">${c.core}</b></div><div class="divider"></div>${c.skills.map(s=>`<div class="tiny"><b>${s[0]}</b> · ${s[2]}</div>`).join('')}<div class="card-foot"><span class="tag ${meta.unlockedClasses.includes(id)?'green':'red'}">${meta.unlockedClasses.includes(id)?'已解鎖':'未解鎖'}</span></div></div>`).join('')}</div>`;}
+function renderSettings(){return `<div class="section-head"><div><h2>存檔管理</h2><p>本機存檔可匯出備份，或從 JSON 檔案還原。</p></div></div><div class="grid two"><div class="panel"><h3>匯出存檔</h3><p class="muted tiny">包含永久進度、天賦、成就、裝備庫及目前進行中的冒險。</p><button class="primary wide" onclick="exportSave()">下載 JSON 備份</button></div><div class="panel"><h3>匯入存檔</h3><p class="muted tiny">匯入會覆蓋目前裝置的遊戲進度，請先備份。</p><input id="importFile" type="file" accept="application/json" style="width:100%;margin:8px 0"><button class="wide" onclick="importSave()">匯入並還原</button></div></div><div class="panel"><h3>目前版本</h3><p class="muted tiny">RPG 4.0 · 本機單機版 · 存檔格式 v4。請勿清除瀏覽器網站資料，否則可能遺失本機進度。</p><button class="danger" onclick="resetAll()">重置所有遊戲資料</button></div>`;}
+function exportSave(){let data={version:4,meta,run};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Abyss_Expedition_Save_v4.json';a.click();URL.revokeObjectURL(url);}
+function importSave(){let f=$('#importFile').files[0];if(!f)return toast('請先選擇存檔檔案');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.meta||!d.meta.stats)throw Error('invalid');if(!confirm('匯入會覆蓋目前進度，確定繼續？'))return;meta=d.meta;run=d.run||null;normalizeMeta();saveMeta();saveRun();view='home';render();toast('存檔匯入成功');}catch{toast('存檔格式錯誤或版本不相容');}};r.readAsText(f);}
+function resetAll(){if(!confirm('確定要清除所有永久進度與冒險存檔？此操作無法復原。'))return;localStorage.removeItem(STORE);localStorage.removeItem(RUNSTORE);meta=freshMeta();meta.stash=starterGear();saveMeta();run=null;view='home';render();}
+function modal(title,body,actions=[]){$('#modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)dismissModal()"><div class="modal"><div class="row"><h2>${title}</h2><button class="small ghost" onclick="dismissModal()">✕</button></div>${body}<div class="modal-actions">${actions.map((a,i)=>`<button class="${a[1]||''}" onclick="_modalAction(${i})">${a[0]}</button>`).join('')}</div></div></div>`;window._modalActions=actions.map(a=>a[2]);}
+function _modalAction(i){let fn=window._modalActions?.[i];if(fn)fn();}
+function closeModal(){$('#modalRoot').innerHTML='';}
+function dismissModal(){if(window._levelPicks&&run){let first=window._levelPicks[0];window._levelPicks=null;chooseLevel(window._levelOptions.indexOf(first));return;}if(run?.pendingBossClear){run.pendingBossClear=false;finishRun('boss',true);return;}closeModal();if(run&&!run.battle&&(!run.nodeChoices||!run.nodeChoices.length)){generateChoices();checkAchievements();saveMeta();saveRun();render();}}
+let toastTimer;function toast(t){let el=$('#toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),2100);}
+function resumeRun(){if(!run)return;view='run';render();}
+function newRunFromResult(){closeModal();view='home';render();}
+function addDebugStats(){}
+init();
 </script>
-
-
-<script>
-/* =========================================================
-   Abyss Expedition v2.3 — Complete Systems Update
-   - Six independent class talent trees and core-resource behaviors
-   - Expanded achievement categories and one-time reward claims
-   - Six-slot equipment, comparison, set bonuses and equipment drops
-   - Battle-only potion buffs, quality-adjusted tolerance and duration
-   - Dungeon events, elite encounters, merchant inventory and boss phases
-   - Class-specific MP regeneration and mastery-based progression
-   - Validated v2.0-v2.3 save import/export and persistent meta progression
-   - Restart flow preserves meta progression while resetting the run
-   ========================================================= */
-const V23_VERSION='2.3';
-const V23_MP_REGEN={knight:3,mage:11,assassin:6,ranger:7,cleric:10,berserker:4};
-const V23_QUALITY={common:1,rare:.88,epic:.74,legendary:.60,mythic:.48};
-const V23_TREES={
- knight:[['bulwark','壁壘訓練','每級最大 HP +14',1],['riposte','精準反擊','每級反擊傷害 +8%',1],['warding','鋼鐵意志','每級 DEF +2',1],['guardian','守護本能','核心守護值上限 +1（最高 5）',2],['aegis','不屈壁壘','Boss 戰受到傷害再降低 5%',3]],
- mage:[['arcana','奧術學識','每級最大 MP +14',1],['overload','元素過載','每級技能傷害 +5%',1],['meditation','冥想','每級 MP 自然恢復 +1',1],['resonance','元素共鳴','核心共鳴上限 +1（最高 5）',2],['archmage','大法師領域','技能消耗 MP 降低 8%',3]],
- assassin:[['precision','致命精準','每級暴擊率 +1.5%',1],['venom','淬毒專精','每級持續傷害 +8%',1],['shadow','暗影步伐','每級受到傷害降低 1.5%',1],['deathmark','死亡印記','印記增傷額外 +8%',2],['execution','終結技藝','敵人 HP 低於 30% 時傷害 +12%',3]],
- ranger:[['steady','穩定射擊','每級 ATK +2',1],['hunter','獵人直覺','每級暴擊率 +1%',1],['volley','連射訓練','追加攻擊機率 +5%',1],['tracking','追蹤本能','狩獵值上限 +1（最高 5）',2],['deadeye','百步穿楊','標記目標額外承受 12% 傷害',3]],
- cleric:[['faith','堅定信仰','每級最大 MP +12',1],['mercy','慈悲之手','每級治療量 +6%',1],['sanctuary','聖域','每級 DEF +1、HP +8',1],['grace','恩典充盈','恩典技能效果額外 +8%',2],['seraph','熾天使祝福','Boss 戰治療效果 +15%',3]],
- berserker:[['fury','狂怒訓練','每級 ATK +3',1],['blood','血之渴望','每級吸血效果 +4%',1],['reckless','孤注一擲','低於 50% HP 時傷害 +4%',1],['bloodrage','血怒擴張','血怒上限 +1（最高 5）',2],['juggernaut','戰爭化身','低血量時受到傷害降低 8%',3]]
-};
-function v23MetaFix(){
- meta=meta||{classes:{},achievements:{},unlocked:{},totals:{}};
- meta.classes=meta.classes||{};meta.achievements=meta.achievements||{};meta.unlocked=meta.unlocked||{};
- meta.totals=Object.assign({kills:0,bosses:0,heals:0,bestFloor:0,events:0,elites:0,items:0,goldEarned:0},meta.totals||{});
- Object.keys(classes).forEach(()=>{});
- classes.forEach(c=>{let m=classMeta(c.id);m.tree=m.tree||{};m.totals=Object.assign({kills:0,heals:0,blocks:0},m.totals||{});m.mastery=m.mastery||0});
-}
-v23MetaFix();
-function v23EnsureRun(){
- if(!g)return;
- g.inventory=g.inventory||[];g.equipment=g.equipment||{};g.potionsBag=g.potionsBag||{hpSmall:g.potions||0};
- g.buffs=g.buffs||[];g.cooldowns=g.cooldowns||[0,0,0];g.tolerance=g.tolerance||{hp:0,mp:0,buff:{},lastHp:-99,lastMp:-99,lastBuff:{}};
- g.tolerance.buff=g.tolerance.buff||{};g.tolerance.lastBuff=g.tolerance.lastBuff||{};
- g.core=g.core||{charge:0};g.materials=g.materials||{};g.runStats=g.runStats||{events:0,elites:0,rooms:0};
- g.runPotionNotice=!!g.runPotionNotice;
-}
-function v23TalentLevel(key){if(!g)return 0;return classMeta(g.cls).tree?.[key]||0}
-function v23TalentBonus(key){return v23TalentLevel(key)}
-function v23ApplyPermanentBonuses(){
- if(!g)return;
- let t=classMeta(g.cls).tree||{};
- // Legacy base-tree bonuses are already applied by the v2.2 start flow.
- // Apply only the new class-specific branches here to avoid double counting.
- const map={
-  knight:{bulwark:14,warding:2},mage:{arcana:14},assassin:{},ranger:{steady:2},cleric:{faith:12,sanctuary:8},berserker:{fury:3}
- };
- Object.entries(map[g.cls]||{}).forEach(([k,v])=>{g[k==='bulwark'||k==='sanctuary'?'maxHp':k==='arcana'||k==='faith'?'maxMp':k==='warding'?'def':'atk']+=v*(t[k]||0)});
- if(g.cls==='assassin')g.crit+=1.5*(t.precision||0);
- if(g.cls==='ranger')g.crit+=1*(t.hunter||0);
- if(g.cls==='mage')g.mpRegenBonus=t.meditation||0;
- if(g.cls==='cleric')g.healBonus=(t.mercy||0)*.06;
- if(g.cls==='berserker')g.bloodHealBonus=(t.blood||0)*.04;
- g.hp=g.maxHp;g.mp=g.maxMp;
-}
-function v23AddEquipment(){
- const extra=[
-  {name:'黑曜石頭盔',slot:'head',icon:'🪖',def:5,hp:20,rarity:'epic',desc:'黑曜石打造的堅固頭盔。'},
-  {name:'深淵守望者護手',slot:'hands',icon:'🧤',def:5,atk:3,rarity:'epic',desc:'守望者留下的護手。'},
-  {name:'虛空行者長靴',slot:'feet',icon:'🥾',def:4,crit:3,rarity:'epic',desc:'能迅速穿越危險的長靴。'},
-  {name:'古龍心核',slot:'accessory',icon:'💎',hp:35,mp:25,atk:5,rarity:'legendary',set:'dragon',desc:'古龍力量凝結的核心。'},
-  {name:'龍牙護符',slot:'accessory',icon:'牙',atk:8,crit:5,rarity:'mythic',set:'dragon',desc:'古龍套裝的核心飾品。'},
-  {name:'守誓者之盾',slot:'hands',icon:'🛡️',def:8,hp:25,rarity:'legendary',set:'oath',desc:'守誓者套裝部件。'},
-  {name:'守誓者胸甲',slot:'armor',icon:'🦺',def:15,hp:55,rarity:'legendary',set:'oath',desc:'守誓者套裝部件。'},
-  {name:'守誓者王冠',slot:'head',icon:'👑',def:7,mp:30,rarity:'mythic',set:'oath',desc:'守誓者套裝部件。'}
- ];
- extra.forEach(x=>{if(!equipmentPool.some(y=>y.name===x.name))equipmentPool.push(x)});
-}
-v23AddEquipment();
-function v23SetBonuses(eq){
- let items=Object.values(eq||{}).filter(Boolean),counts={};
- items.forEach(x=>{if(x.set)counts[x.set]=(counts[x.set]||0)+1});
- return {dragon:counts.dragon||0,oath:counts.oath||0};
-}
-const v23TotalsWith=totalsWith;
-totalsWith=function(eq){
- eq=eq||{};
- const sum=(obj,key)=>Object.values(obj).filter(Boolean).reduce((n,it)=>n+(it[key]||0),0);
- const current=g?.equipment||{};
- const sets=v23SetBonuses(eq);
- const currentSets=v23SetBonuses(current);
- const t={
-  HP:(g?.maxHp||0)+sum(eq,'hp')-sum(current,'hp'),
-  MP:(g?.maxMp||0)+sum(eq,'mp')-sum(current,'mp'),
-  ATK:(g?.atk||0)+sum(eq,'atk'),
-  DEF:(g?.def||0)+sum(eq,'def'),
-  CRIT:(g?.crit||0)+sum(eq,'crit')
- };
- if(sets.dragon>=2){t.ATK+=6;t.CRIT+=3}
- if(sets.dragon>=3){t.ATK+=8;t.MP+=25}
- if(sets.oath>=2){t.DEF+=5;t.HP+=30}
- if(sets.oath>=3){t.DEF+=8;t.HP+=45}
- return t;
-};
-function v23AllEquipmentStats(it){return Object.entries({ATK:it.atk||0,MATK:it.matk||0,DEF:it.def||0,HP:it.hp||0,MP:it.mp||0,CRIT:it.crit||0}).filter(x=>x[1])}
-function v23EquipSlots(){
- if(!g)return;
- g.equipment=g.equipment||{};
- const slots=['weapon','head','armor','hands','feet','accessory'];
- slots.forEach(k=>{if(!(k in g.equipment))g.equipment[k]=null});
- g.weapon=g.equipment.weapon||g.weapon||null;g.armor=g.equipment.armor||g.armor||null;
-}
-function v23AchievementsAdd(){
- const more=[
-  ['explorer10','探索者','累積探索 10 個非 Boss 房間。','rooms',10,'稱號：深淵旅人',0,'exploration'],
-  ['elite5','精英獵手','擊敗 5 隻精英怪。','elites',5,'永久能力點 +2',2,'combat'],
-  ['events10','命運旅人','完成 10 次地城事件。','events',10,'永久能力點 +2',2,'exploration'],
-  ['items20','收藏家','累積取得 20 件裝備。','items',20,'稱號：尋寶者',0,'collection'],
-  ['gold1000','財寶囤積者','累積取得 1000 金幣。','goldEarned',1000,'永久能力點 +2',2,'collection'],
-  ['boss3','深淵征服者','累積擊敗 3 隻 Boss。','bosses',3,'永久能力點 +3',3,'challenge'],
-  ['all6','全職業挑戰','使用六種職業各開始至少一次冒險。','classesUsed',6,'稱號：全職業大師',0,'class'],
-  ['floor10','深淵深處','最高抵達第 10 層。','bestFloor',10,'永久能力點 +5',5,'challenge']
- ];
- more.forEach(([id,name,desc,key,goal,reward,points,category])=>{
-  if(!achievementDefs.some(a=>a.id===id))achievementDefs.push({id,name,desc,key,goal,reward,points,category});
- });
- achievementDefs.forEach(a=>a.category=a.category||(
-  ['firstBoss','floor5','kills50'].includes(a.id)?'challenge':
-  a.id==='healer'?'combat':a.id==='allClasses'?'class':'exploration'));
-}
-v23AchievementsAdd();
-const v23AchProgress=achProgress;
-achProgress=function(a){
- if(a.key==='classesUsed')return Object.keys(meta.classes).filter(k=>(meta.classes[k]?.runs||0)>0).length;
- if(a.key==='bestFloor')return Math.max(meta.totals.bestFloor||0,...Object.values(meta.classes).map(x=>x.bestFloor||0));
- return meta.totals[a.key]||0;
-};
-checkAchievements=function(){
- achievementDefs.forEach(a=>{
-  if(!meta.achievements[a.id]&&achProgress(a)>=a.goal){
-   meta.achievements[a.id]={done:true,claimed:false};
-   if(g)log('成就完成：'+a.name+'！可前往成就頁領取獎勵。');
-  }
- });saveMeta();
-};
-openAchievements=function(){
- const cats=[['all','全部'],['exploration','探索'],['combat','戰鬥'],['challenge','挑戰'],['collection','收集'],['class','職業']];
- let body='<p class="tip">成就永久保存。完成後可領取一次獎勵；更換職業或重新開始不會清除進度。</p><div class="tabs">'+cats.map(([k,n])=>`<button onclick="v23AchTab='${k}';openAchievements()">${n}</button>`).join('')+'</div>';
- body+=achievementDefs.filter(a=>v23AchTab==='all'||a.category===v23AchTab).map(a=>{
-  let p=achProgress(a),v=meta.achievements[a.id],done=!!v,claimed=!!v?.claimed;
-  return `<div class="tree-node"><div class="row"><b>${a.name}</b><span class="pill">${done?'已完成':Math.min(p,a.goal)+' / '+a.goal}</span></div><p class="tip">${a.desc}</p><p class="tip">獎勵：${a.reward}</p>${done?(claimed?'<span class="pill">已領取</span>':`<button class="smallbtn primary" onclick="claimAchievement('${a.id}')">領取獎勵</button>`):''}</div>`;
- }).join('');
- showModal('成就圖鑑',body);
-};
-let v23AchTab='all';
-claimAchievement=function(id){
- const a=achievementDefs.find(x=>x.id===id),v=meta.achievements[id];if(!a||!v||v.claimed)return;
- v.claimed=true;
- if(a.points){
-  const target=(g&&a.category==='class')?g.cls:(g?g.cls:selected);
-  classMeta(target).points+=a.points;
- }
- if(a.id==='allClasses')meta.titles=Array.from(new Set([...(meta.titles||[]),'全職業大師']));
- if(a.id==='items20')meta.titles=Array.from(new Set([...(meta.titles||[]),'尋寶者']));
- if(a.id==='explorer10')meta.titles=Array.from(new Set([...(meta.titles||[]),'深淵旅人']));
- saveMeta();openAchievements();
-};
-openTalent=function(){
- if(!g)return;v23MetaFix();
- let cm=classMeta(g.cls),tree=cm.tree||{},nodes=V23_TREES[g.cls]||[];
- let core={
- knight:'守護值：防禦、格擋累積守護值；滿值時減傷並強化反擊。',
- mage:'元素共鳴：施放技能累積共鳴；滿值強化下一次技能。',
- assassin:'死亡印記：攻擊累積印記；滿值強化下一次技能或終結技。',
- ranger:'狩獵值：命中累積狩獵值；滿值強化追加攻擊。',
- cleric:'恩典值：治療與神聖技能累積恩典；滿值強化治療。',
- berserker:'血怒值：造成或承受傷害累積血怒；滿值強化攻擊。'
- }[g.cls];
- let body=`<p>職業永久點數：<b class="gold">${cm.points}</b>　已投入：${cm.spent}</p><p class="tip">${core}</p><div class="tabs"><button onclick="v23TalentPage='tree';openTalent()">天賦分支</button><button onclick="v23TalentPage='legacy';openTalent()">基礎屬性</button></div>`;
- if(v23TalentPage==='legacy'){
-  const legacy=[['vitality','體魄強化','每級 HP +12'],['power','力量強化','每級 ATK +2'],['guard','堅韌強化','每級 DEF +2'],['mind','魔力擴充','每級 MP +10']];
-  body+=legacy.map(([k,n,d])=>`<div class="tree-node"><div class="row"><b>${n}</b><span class="pill">${tree[k]||0} 級</span></div><p class="tip">${d}</p><button class="smallbtn" onclick="buyTalent('${k}',1)" ${cm.points<1?'disabled':''}>投入 1 點</button></div>`).join('');
- }else{
-  body+=nodes.map(([k,n,d,c])=>`<div class="tree-node"><div class="row"><b>${n}</b><span class="pill">${tree[k]||0} 級</span></div><p class="tip">${d} · 消耗 ${c} 點</p><button class="smallbtn" onclick="buyTalent('${k}',${c})" ${cm.points<c?'disabled':''}>升級</button></div>`).join('');
- }
- body+=`<p class="tip">天賦在新冒險開始時套用。重置只影響目前職業，會退還所有已投入點數。</p><div class="row"><button onclick="resetTalents()">重置本職業天賦</button><button onclick="closeModal()">完成</button></div>`;
- showModal(classes.find(x=>x.id===g.cls).name+'・永久天賦',body);
-};
-let v23TalentPage='tree';
-buyTalent=function(k,c){
- let cm=classMeta(g.cls),valid=['vitality','power','guard','mind',...(V23_TREES[g.cls]||[]).map(x=>x[0])];
- if(!valid.includes(k)||cm.points<c)return;
- cm.points-=c;cm.spent+=c;cm.tree[k]=(cm.tree[k]||0)+1;saveMeta();openTalent();
-};
-resetTalents=function(){
- let cm=classMeta(g.cls);cm.points+=cm.spent;cm.spent=0;cm.tree={};saveMeta();openTalent();
-};
-function v23BuildItemDrop(){
- const pool=equipmentPool.filter(x=>x.slot);
- let floor=g?.floor||1,rarityRoll=Math.random(),rarityKey=rarityRoll<.58?'common':rarityRoll<.84?'rare':rarityRoll<.96?'epic':rarityRoll<.995?'legendary':'mythic';
- let item={...pool[Math.floor(Math.random()*pool.length)]};
- item.rarity=rarityKey;item.atk=Math.floor((item.atk||0)*(1+(floor-1)*.08));item.def=Math.floor((item.def||0)*(1+(floor-1)*.08));
- item.hp=Math.floor((item.hp||0)*(1+(floor-1)*.08));item.mp=Math.floor((item.mp||0)*(1+(floor-1)*.08));
- item.id='drop_'+Date.now()+'_'+Math.floor(Math.random()*1e6);return item;
-}
-const v23OldLoot=loot;
-loot=function(){return v23BuildItemDrop()};
-function v23ApplySetLog(){
- const s=v23SetBonuses(g?.equipment||{});
- if(s.dragon>=2)log('古龍套裝：2 件效果生效（ATK +6、暴擊 +3%）。');
- if(s.dragon>=3)log('古龍套裝：3 件效果生效（ATK 額外 +8、MP +25）。');
- if(s.oath>=2)log('守誓者套裝：2 件效果生效（DEF +5、HP +30）。');
- if(s.oath>=3)log('守誓者套裝：3 件效果生效（DEF 額外 +8、HP +45）。');
-}
-openEquipmentManager=function(){
- if(!g)return;v23EnsureRun();v23EquipSlots();
- let total=totalsWith(g.equipment),body=`<h3>角色總屬性</h3><div class="inv-grid">${Object.entries(total).map(([k,v])=>`<div class="stat"><small>${k}</small><b>${k==='CRIT'?v+'%':v}</b></div>`).join('')}</div><h3>裝備欄位</h3>`;
- Object.keys(slotNames).forEach(k=>{let it=g.equipment[k];body+=`<div class="statline"><span>${slotNames[k]}</span><span>${it?`${it.icon||'⚔️'} ${it.name}`:'尚未裝備'}</span><button class="smallbtn" onclick="selectEquipSlot('${k}')">管理</button>${it?`<button class="smallbtn" onclick="unequipSlot('${k}')">卸下</button>`:''}</div>`});
- let sets=v23SetBonuses(g.equipment);body+=`<h3>套裝效果</h3><p class="tip">古龍套裝 ${sets.dragon}/3 件；守誓者套裝 ${sets.oath}/3 件。達到 2 件與 3 件會啟動額外效果。</p><button onclick="openInventory()">返回背包</button>`;
- showModal('裝備管理',body);
-};
-function unequipSlot(slot){
- let it=g.equipment?.[slot];if(!it)return;
- const before=totalsWith(g.equipment);g.inventory.push(it);g.equipment[slot]=null;
- const after=totalsWith(g.equipment);g.maxHp=Math.max(1,g.maxHp+after.HP-before.HP);g.hp=Math.min(g.hp,g.maxHp);
- g.maxMp=Math.max(0,g.maxMp+after.MP-before.MP);g.mp=Math.min(g.mp,g.maxMp);
- g.weapon=g.equipment.weapon||null;g.armor=g.equipment.armor||null;render();save();openEquipmentManager();
-}
-function v23AdvanceSetResources(){
- if(!g)return;
- let c=g.cls,charge=g.core?.charge||0;
- if(c==='mage'&&g.mp<g.maxMp)g.core.charge=Math.min(5,charge+1);
- if(c==='cleric'&&g.hp<g.maxHp)g.core.charge=Math.min(5,charge+1);
-}
-function v23GainMastery(){
- if(!g)return;
- let cm=classMeta(g.cls);cm.mastery=(cm.mastery||0)+1;
-}
-const v23OldGainExp=gainExp;
-gainExp=function(n){
- if(!g)return;
- const cm=classMeta(g.cls),mastery=cm.mastery||0;
- const bonus=Math.min(.40,mastery*.0025);
- let adjusted=Math.floor(n*(1+bonus));
- if(bonus>0)log('職業熟練加成：經驗值 +' +Math.round(bonus*100)+'%。');
- const before=g.level;v23OldGainExp(adjusted);
- if(g.level>before){
-  let extra=Math.min(2,Math.floor(mastery/40));
-  if(extra>0){g.skillPts+=extra;log('熟練職業額外獲得 '+extra+' 點本次冒險屬性點。')}
- }
-};
-function v23ApplySkillPoints(){
- if(!g)return;
- if(g.skillPts<=0){showModal('屬性分配','<p>目前沒有可分配的屬性點。</p>');return}
- let body=`<p>可分配屬性點：<b class="gold">${g.skillPts}</b></p><p class="tip">每點可選擇增加 HP、MP、ATK、DEF 或暴擊。此為本次冒險屬性，不會取代永久天賦。</p>`;
- [['hp','體魄','最大 HP +15'],['mp','魔力','最大 MP +12'],['atk','力量','ATK +2'],['def','防禦','DEF +2'],['crit','精準','暴擊 +1%']].forEach(([k,n,d])=>body+=`<div class="statline"><span>${n}：${d}</span><button onclick="v23SpendStat('${k}')">投入 1 點</button></div>`);
- showModal('升級屬性分配',body);
-}
-function v23SpendStat(k){
- if(!g||g.skillPts<=0)return;g.skillPts--;
- if(k==='hp'){g.maxHp+=15;g.hp+=15}else if(k==='mp'){g.maxMp+=12;g.mp+=12}else if(k==='atk')g.atk+=2;else if(k==='def')g.def+=2;else if(k==='crit')g.crit=Math.min(75,g.crit+1);
- save();render();v23ApplySkillPoints();
-}
-const v23OldRender=render;
-render=function(){
- if(!g)return;v23EnsureRun();v23EquipSlots();v23OldRender();
- const t=totalsWith(g.equipment);$('atk').textContent=t.ATK;$('def').textContent=t.DEF;$('crit').textContent=t.CRIT+'%';
- $('points').textContent=classMeta(g.cls).points;
- let statBtn=document.getElementById('statAllocateBtn');
- if(!statBtn){let tools=document.querySelector('.mobile-tools');if(tools){statBtn=document.createElement('button');statBtn.id='statAllocateBtn';statBtn.textContent='📊 屬性';statBtn.onclick=v23ApplySkillPoints;tools.appendChild(statBtn)}}
- if(statBtn)statBtn.textContent='📊 屬性 '+g.skillPts;
-};
-const v23OldStartGame=startGame;
-startGame=function(){
- v23MetaFix();v23OldStartGame();
- if(!g)return;
- v23EnsureRun();v23EquipSlots();v23ApplyPermanentBonuses();
- g.core={charge:0};g.runStats={events:0,elites:0,rooms:0};g.buffs=[];
- render();save();
-};
-const v23OldStartEnemy=startEnemy;
-startEnemy=function(isBoss){
- if(!g)return;
- v23EnsureRun();g.buffs=[];
- v23OldStartEnemy(isBoss);
- if(g?.enemy){
-  let e=g.enemy;
-  if(!isBoss&&Math.random()<Math.min(.20,.06+g.floor*.008)){
-   e.elite=true;e.name='精英・'+e.name;e.hp=Math.floor(e.hp*1.65);e.maxHp=e.hp;e.atk=Math.floor(e.atk*1.35);e.def+=3;e.gold=Math.floor(e.gold*2);e.exp=Math.floor(e.exp*1.8);
-   e.intent='精英蓄力攻擊';$('enemyType').textContent='精英怪';log('精英怪物出現！牠的生命、攻擊與獎勵都更高。');
-  }
-  e.phase=1;
-  renderEnemy();save();
- }
-};
-const v23OldEnemyTurn=enemyTurn;
-enemyTurn=function(){
- if(!g?.enemy)return;
- const beforeMp=g.mp,e=g.enemy;
- if(e.boss&&e.hp<=e.maxHp*.5&&!e.phase2){
-  e.phase2=true;e.atk=Math.floor(e.atk*1.2);e.def+=3;
-  log(e.name+'進入第二階段！攻擊與防禦提高。');
- }
- v23OldEnemyTurn();
- if(g?.enemy){
-  const regen=V23_MP_REGEN[g.cls]||5,bonus=g.mpRegenBonus||0;
-  g.mp=Math.min(g.maxMp,beforeMp+regen+bonus);
-  if(g.poisoned>0){let d=Math.max(1,Math.floor(g.maxHp*.025));g.hp=Math.max(0,g.hp-d);g.poisoned--;log('中毒造成 '+d+' 點傷害。');if(g.hp<=0){gameOver();return}}
-  render();save();
- }
-};
-const v23OldTakeDamage=takeDamage;
-takeDamage=function(raw){
- if(!g)return 0;
- let damage=raw;
- if(g.cls==='assassin')damage*=Math.max(.7,1-(v23TalentBonus('shadow')*.015));
- if(g.cls==='knight'&&g.enemy?.boss)damage*=Math.max(.75,1-v23TalentBonus('aegis')*.05);
- if(g.cls==='berserker'&&g.hp<=g.maxHp*.35)damage*=.92;
- const sets=v23SetBonuses(g.equipment||{});if(sets.oath>=2)damage*=.95;
- if(g.cls==='knight'&&g.core?.charge>=3){damage*=.8;g.core.charge-=3;log('守護值消耗：受到傷害降低。')}
- if(g.cls==='berserker')g.core.charge=Math.min(5,(g.core.charge||0)+1);
- return v23OldTakeDamage(damage);
-};
-const v23OldDamageEnemy=damageEnemy;
-damageEnemy=function(amount,ignore=0){
- if(!g?.enemy)return;
- let x=amount;
- if(g.cls==='mage')x*=1+(v23TalentBonus('overload')*.05);
- const sets=v23SetBonuses(g.equipment||{});if(sets.dragon>=2)x*=1.04;
- if(g.cls==='assassin'&&g.enemy.hp<=g.enemy.maxHp*.3)x*=1+(v23TalentBonus('execution')*.12);
- if(g.cls==='ranger'&&g.mark>0)x*=1+(v23TalentBonus('deadeye')*.12);
- if(g.cls==='berserker'&&g.hp<=g.maxHp*.5)x*=1+(v23TalentBonus('reckless')*.04);
- if(g.core.charge>=3&&['mage','assassin','ranger','berserker'].includes(g.cls)){x*=1.2;g.core.charge=0;log('職業核心資源滿載，強化攻擊！')}
- const oldHp=g.enemy.hp;v23OldDamageEnemy(x,ignore);
- if(g.enemy&&g.enemy.hp<oldHp){
-  if(g.cls==='assassin'||g.cls==='ranger'||g.cls==='mage'||g.cls==='berserker')g.core.charge=Math.min(5,(g.core.charge||0)+1);
-  if(g.enemy.elite&&g.enemy.hp<=0){classMeta(g.cls).totals.kills++}
- }
-};
-const v23OldSkill=skill;
-skill=function(i){
- if(!g?.enemy)return;
- const c=g.cls,oldHp=g.hp,oldMp=g.mp,oldEnemy=g.enemy;
- let cost=classes.find(x=>x.id===c)?.skills?.[i]?.[2]||0;
- const discount=c==='mage'?Math.min(.08,v23TalentBonus('archmage')*.08):0;
- if(g.mp<Math.ceil(cost*(1-discount))){log('MP 不足，無法施放技能。');return}
- if(discount>0)g.mp+=cost-Math.ceil(cost*(1-discount));
- v23OldSkill(i);
- if(!g)return;
- if(c==='mage')g.core.charge=Math.min(5,(g.core.charge||0)+1);
- if(c==='cleric'&&g.hp>oldHp)g.core.charge=Math.min(5,(g.core.charge||0)+1);
- if(c==='assassin')g.core.charge=Math.min(5,(g.core.charge||0)+1);
- if(c==='ranger')g.core.charge=Math.min(5,(g.core.charge||0)+1);
- if(c==='berserker')g.core.charge=Math.min(5,(g.core.charge||0)+1);
- save();render();
-};
-const v23OldDefend=defend;
-defend=function(){
- if(!g?.enemy)return;
- if(g.cls==='knight')g.core.charge=Math.min(5,(g.core.charge||0)+1);
- v23OldDefend();
-};
-const v23OldAttack=attack;
-attack=function(){
- if(!g?.enemy)return;
- const before=g.enemy.hp,c=g.cls;
- v23OldAttack();
- if(g&&c==='ranger'&&g.enemy&&g.enemy.hp<before)g.core.charge=Math.min(5,(g.core.charge||0)+1);
- if(g&&c==='berserker')g.core.charge=Math.min(5,(g.core.charge||0)+1);
-};
-function v23ToleranceFactor(d,key){
- v23EnsureRun();let t=g.tolerance,count=0,last=-99;
- if(key==='hp'||key==='mp'){count=t[key]||0;last=t[key==='hp'?'lastHp':'lastMp']??-99}
- else{count=t.buff[key]||0;last=t.lastBuff[key]??-99}
- if(g.turn-last>1)count=0;
- let raw=[1,.5,.25,.25][Math.min(count,3)];
- return Math.max(.25,1-(1-raw)*(V23_QUALITY[d.rarity]||1));
-}
-function v23UsePotion(id){
- if(!g)return;v23EnsureRun();let d=potionDefs[id];
- if(!d||!(g.potionsBag[id]>0)){log('背包中沒有這種藥水。');return}
- const buff=['buffAtk','buffDef','buffCrit','resist','regen'].includes(d.kind);
- if(buff&&!g.enemy){log('戰鬥增益藥水只能在當前怪物戰鬥中使用。');return}
- let key=d.kind,pct=v23ToleranceFactor(d,key),t=g.tolerance;
- if(key==='hp'||key==='mp'){
-  let last=key==='hp'?'lastHp':'lastMp';if(g.turn-(t[last]??-99)>1)t[key]=0;
-  t[key]=(t[key]||0)+1;t[last]=g.turn;
- }else if(buff){
-  if(g.turn-(t.lastBuff[key]??-99)>1)t.buff[key]=0;
-  t.buff[key]=(t.buff[key]||0)+1;t.lastBuff[key]=g.turn;
- }
- g.potionsBag[id]--;
- if(key==='hp'||key==='mp'){
-  let base=d.percent?Math.floor((key==='hp'?g.maxHp:g.maxMp)*d.value):d.value;
-  let actual=Math.floor(base*pct),before=key==='hp'?g.hp:g.mp;
-  if(key==='hp')g.hp=Math.min(g.maxHp,g.hp+actual);else g.mp=Math.min(g.maxMp,g.mp+actual);
-  let healed=(key==='hp'?g.hp:g.mp)-before;
-  if(key==='hp'){classMeta(g.cls).totals.heals+=healed;meta.totals.heals=(meta.totals.heals||0)+healed}
-  log(d.name+'恢復 '+healed+' '+key.toUpperCase()+'（耐受效果 '+Math.round(pct*100)+'%）。');
- }else if(key==='cleanse'){
-  g.poison=0;g.poisoned=0;g.weak=false;log('負面狀態已解除。');
- }else{
-  g.buffs.push({kind:key,value:(d.value||0)*pct,duration:d.duration||3,name:d.name,rarity:d.rarity});
-  log(d.name+'生效：'+(d.duration||3)+' 回合；只在本場戰鬥有效。');
- }
- if(!g.runPotionNotice){g.runPotionNotice=true;showPotionNotice()}
- render();save();checkAchievements();
-}
-usePotion=v23UsePotion;
-potionDetail=function(id){
- let d=potionDefs[id];if(!d)return;let r=rarity[d.rarity]||rarity.common,buff=['buffAtk','buffDef','buffCrit','resist','regen'].includes(d.kind);
- showModal(d.name,`<div class="detail-icon">${d.icon}</div><p style="color:${r.color};font-weight:800">${r.label}</p><p>${d.desc}</p><hr style="border-color:var(--line)"><b>使用與耐受規則</b><ul><li>HP、MP 及各種增益類型分別計算耐受。</li><li>連續使用新增效果依序為 100%、50%、25%，最低 25%。</li><li>高品質藥水的耐受懲罰較低。</li><li>停止使用同類藥水一個完整回合後，耐受恢復。</li>${buff?'<li><b>增益只保留在當前這場怪物戰鬥，怪物死亡、離開戰鬥或死亡時立即清除。</b></li>':''}</ul><button class="primary" onclick="usePotion('${id}');openInventory()">使用（${g.potionsBag[id]||0}）</button>`);
-};
-showPotionNotice=function(){
- showModal('藥水使用與耐受提醒',`<p>藥水不消耗主要行動，每回合可使用多瓶。</p><ul><li>HP、MP 與各類增益分開計算耐受。</li><li>連續使用效果遞減；停止使用一個完整回合後恢復。</li><li>高階藥水耐受懲罰較低。</li><li><b>所有戰鬥增益只維持當前這場怪物戰鬥，戰鬥結束立即清除，不會帶到下一隻怪物或 Boss。</b></li></ul><button class="primary" onclick="closeModal()">了解</button>`);
-};
-function v23ClearBattleBuffs(){
- if(g?.buffs?.length){log('戰鬥結束，所有藥水增益立即清除。');g.buffs=[]}
-}
-const v23OldWinBattle=winBattle;
-winBattle=function(){
- if(!g?.enemy)return;let defeated=g.enemy;
- if(defeated.elite){meta.totals.elites=(meta.totals.elites||0)+1;classMeta(g.cls).mastery=(classMeta(g.cls).mastery||0)+3}
- if(defeated.boss){classMeta(g.cls).mastery=(classMeta(g.cls).mastery||0)+8}
- v23ClearBattleBuffs();
- const r=v23OldWinBattle();
- if(g){g.buffs=[];save()}
- return r;
-};
-const v23OldGameOver=gameOver;
-gameOver=function(){
- if(g){v23ClearBattleBuffs();let cm=classMeta(g.cls);cm.bestFloor=Math.max(cm.bestFloor,g.floor);meta.totals.bestFloor=Math.max(meta.totals.bestFloor||0,g.floor);checkAchievements();saveMeta()}
- v23OldGameOver();
-};
-const v23OldVisitRoom=visitRoom;
-visitRoom=function(i){
- if(!g||g.enemy||i!==g.room)return;
- if(i===5){startEnemy(true);return}
- g.runStats.rooms++;meta.totals.rooms=(meta.totals.rooms||0)+1;
- const roll=Math.random();
- if(roll<.48){startEnemy(false);return}
- if(roll<.64){
-  const gold=18+g.floor*7;g.gold+=gold;meta.totals.goldEarned=(meta.totals.goldEarned||0)+gold;
-  log('你打開寶箱，獲得 '+gold+' 金幣。');
-  if(Math.random()<.48){const item=v23BuildItemDrop();g.inventory.push(item);meta.totals.items=(meta.totals.items||0)+1;log('寶箱中找到 '+item.name+'。')}
- }else if(roll<.76){v23RoomEvent();return}
- else if(roll<.88){const heal=Math.floor(g.maxHp*.2);g.hp=Math.min(g.maxHp,g.hp+heal);g.mp=Math.min(g.maxMp,g.mp+Math.floor(g.maxMp*.15));log('古老祭壇恢復 '+heal+' HP 與部分 MP。')}
- else if(Math.random()<merchantChance()){openTown();return}
- else {const id=['hpSmall','mpSmall','antidote','strength','guard','regen','hpLarge','mpLarge'][Math.floor(Math.random()*8)];addPotion(id);log('找到補給：'+potionDefs[id].name+'。')}
- g.room++;render();makeRoomMap();save();checkAchievements();
-};
-function v23ResolveEvent(type){
- if(!g)return;v23EnsureRun();g.runStats.events++;meta.totals.events=(meta.totals.events||0)+1;g.room++;
- if(type==='shrine'){
-  let heal=Math.floor(g.maxHp*.22);g.hp=Math.min(g.maxHp,g.hp+heal);g.mp=Math.min(g.maxMp,g.mp+Math.floor(g.maxMp*.2));log('古代祭壇恢復 '+heal+' HP，並恢復部分 MP。');
- }else if(type==='gamble'){
-  if(Math.random()<.55){let gold=25+g.floor*8;g.gold+=gold;meta.totals.goldEarned+=gold;log('你破解古代寶箱機關，獲得 '+gold+' 金幣。')}
-  else{let dmg=Math.max(5,Math.floor(g.maxHp*.08));g.hp=Math.max(1,g.hp-dmg);log('陷阱觸發，失去 '+dmg+' HP。')}
- }else if(type==='cache'){
-  let id=['hpSmall','mpSmall','antidote','strength','guard','regen','hpLarge','mpLarge'][Math.floor(Math.random()*8)];addPotion(id);log('補給箱取得 '+potionDefs[id].name+'。');
- }else if(type==='material'){
-  g.materials.abyssShard=(g.materials.abyssShard||0)+1;log('取得深淵碎片，可在營地兌換補給。');
- }
- checkAchievements();render();save();makeRoomMap();
-}
-function v23RoomEvent(){
- const opts=[
-  ['shrine','古代祭壇','恢復部分 HP 與 MP。'],
-  ['gamble','詛咒寶箱','可能獲得金幣，也可能觸發陷阱。'],
-  ['cache','遺失補給箱','取得一瓶隨機藥水。'],
-  ['material','深淵礦脈','取得深淵碎片。']
- ];
- let body='<p>你發現一處尚未探索的特殊地點。選擇如何處理：</p>'+opts.map(([k,n,d])=>`<div class="tree-node"><b>${n}</b><p class="tip">${d}</p><button onclick="closeModal();v23ResolveEvent('${k}')">探索</button></div>`).join('')+'<button onclick="closeModal()">離開</button>';
- showModal('隨機事件',body);
-}
-const v23OldOpenTown=openTown;
-openTown=function(){
- if(!g)return;
- let goods=Object.entries(potionDefs).filter(([id,d])=>{
-  let chance=d.rarity==='common'?.95:d.rarity==='rare'?.7:d.rarity==='epic'?.35:d.rarity==='legendary'?.12:.035;
-  return Math.random()<chance;
- });
- if(!goods.length)goods=[['hpSmall',potionDefs.hpSmall],['mpSmall',potionDefs.mpSmall]];
- let body='<p>商人依樓層提供不同品質的補給。商品每次造訪重新刷新。</p>'+goods.map(([id,d])=>`<div class="statline"><span>${d.icon} ${d.name} · ${d.price} G</span><button onclick="v23BuyPotion('${id}')">購買</button></div>`).join('');
- body+=`<p>深淵碎片：${g.materials?.abyssShard||0}</p><button onclick="v23BuyShard()">以 2 個碎片兌換大型生命精華</button><hr><button onclick="rest()">休息恢復（20G）</button>`;
- showModal('冒險者商人',body);
-};
-function v23BuyPotion(id){
- let d=potionDefs[id];if(!d||g.gold<d.price){log('金幣不足。');return}
- g.gold-=d.price;addPotion(id);log('購買 '+d.name+'。');render();save();openTown();
-}
-function v23BuyShard(){
- if((g.materials?.abyssShard||0)<2){log('深淵碎片不足。');return}
- g.materials.abyssShard-=2;addPotion('hpLarge');save();openTown();
-}
-const v23OldExport=exportSave;
-exportSave=function(){
- v23EnsureRun();let data={app:'Abyss Expedition',version:V23_VERSION,run:g,meta};
- let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='Abyss_Expedition_Save_v2.3.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-importSaveFile=function(ev){
- let f=ev.target.files?.[0];if(!f)return;
- let rd=new FileReader();
- rd.onload=()=>{
-  try{
-   let d=JSON.parse(rd.result);
-   if(d.app!=='Abyss Expedition'||!d.meta||!['2.0','2.1','2.2','2.3'].includes(String(d.version)))throw new Error('格式不符');
-   if(d.run&&!classes.some(c=>c.id===d.run.cls))throw new Error('職業資料錯誤');
-   if(!confirm('匯入將覆蓋目前裝置的冒險與永久進度，確定繼續？'))return;
-   meta=d.meta;v23MetaFix();saveMeta();
-   if(d.run){
-    g=d.run;v23EnsureRun();v23EquipSlots();
-    localStorage.setItem(SAVE_KEY,JSON.stringify(g));
-    $('start').classList.add('hidden');$('game').classList.remove('hidden');
-    $('battle').classList.toggle('hidden',!g.enemy);$('explore').classList.toggle('hidden',!!g.enemy);
-    render();makeRoomMap();if(g.enemy){renderActions();renderEnemy()}
-   }else{g=null;localStorage.removeItem(SAVE_KEY)}
-   closeModal();alert('存檔匯入成功。');
-  }catch(e){alert('匯入失敗：檔案格式錯誤、資料不完整或版本不相容。')}
- };
- rd.readAsText(f);ev.target.value='';
-};
-function v23ExportMetaOnly(){
- let data={app:'Abyss Expedition',version:V23_VERSION,run:null,meta};
- let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='Abyss_Expedition_Meta_v2.3.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function v23RefreshSaveTools(){
- const old=openSaveTools;
- openSaveTools=function(){
-  showModal('存檔管理',`<p>本機存檔不會自動同步至其他裝置。建議定期匯出備份。</p><div class="actions"><button class="primary" onclick="exportSave()">匯出完整存檔 JSON</button><button onclick="v23ExportMetaOnly()">只匯出永久進度</button><button onclick="document.getElementById('importFile').click()">匯入 JSON</button></div><input id="importFile" type="file" accept="application/json,.json" style="display:none" onchange="importSaveFile(event)"><p class="tip">匯入前會確認覆蓋。支援 2.0、2.1、2.2 與 2.3 格式；匯入後會補齊缺少欄位。</p>`);
- };
-}
-v23RefreshSaveTools();
-const v23OldNewRun=newRun;
-newRun=function(){
- if(g){let cm=classMeta(g.cls);cm.bestFloor=Math.max(cm.bestFloor,g.floor);meta.totals.bestFloor=Math.max(meta.totals.bestFloor||0,g.floor);checkAchievements();saveMeta()}
- localStorage.removeItem(SAVE_KEY);g=null;selected='knight';closeModal();
- $('game').classList.add('hidden');$('start').classList.remove('hidden');$('battle').classList.add('hidden');$('explore').classList.remove('hidden');
- $('log').innerHTML='';$('combatActions').innerHTML='';$('roomMap').innerHTML='';$('roomDesc').textContent='潮濕的石階向黑暗深處延伸。';$('start').scrollTop=0;renderClasses();
-};
-function v23HelpAppend(){
- const b=document.querySelector('.brand');
- if(b&&!document.getElementById('achTop')){
-  let x=document.createElement('button');x.id='achTop';x.className='smallbtn';x.textContent='🏆 成就';x.onclick=openAchievements;b.appendChild(x);
- }
-}
-function v23FixExploreRooms(){
- if(!g)return;
- const desc=$('roomDesc');
- if(desc&&!g.enemy)desc.textContent=`第 ${g.floor} 層探索中。Boss 位於第 6 個房間。`;
-}
-function v23VersionStamp(){
- const sub=document.querySelector('.brand .sub');if(sub)sub.textContent='ABYSS EXPEDITION · TURN-BASED DUNGEON RPG · v2.3';
- document.title='深淵遠征 v2.3｜回合制地下城 RPG';
-}
-function v23Init(){
- v23MetaFix();
- if(g){v23EnsureRun();v23EquipSlots();render();v23FixExploreRooms()}
- v23VersionStamp();v23HelpAppend();
-}
-v23Init();
-</script>
-
 </body></html>
